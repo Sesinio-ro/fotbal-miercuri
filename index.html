@@ -1533,6 +1533,7 @@ try { const s = localStorage.getItem("fm-season"); if (s && DATA.seasons[s]) sea
 const tierStyle = t => `--tc: var(${TIERS[t] || "--t-bronz"})`;
 /* în previzualizarea de pe claude.ai (iframe) adresa nu se poate schimba; acolo ignorăm */
 function safeRS(...a) { try { history.replaceState(...a); } catch (e) {} }
+const VOTE_FROM = "2026-10-28"; /* prima miercuri după închiderea votului (23.10.2026) */
 function applyVoteBonus() { /* bonus de vot: +5 o singură dată pentru fiecare jucător care a votat; intră în puncte, nu în cota de titular */
   let R; try { R = RATINGS; } catch (e) { return; }
   const S = DATA.seasons[seasons[seasons.length - 1]]; if (!S || !R) return;
@@ -1543,7 +1544,13 @@ function applyVoteBonus() { /* bonus de vot: +5 o singură dată pentru fiecare 
   const top = Math.max(1, ...S.players.map(p => p.pts)), TB = [[3, "Diamant"], [7, "Platină"], [12, "Aur"], [17, "Argint"], [1e9, "Bronz"]];
   const pr = x => { const r = Math.round(x); return Math.abs(x % 1) === .5 && r % 2 ? r - 1 : r; };
   S.players.forEach((p, i) => { p.rank = i + 1; p.tier = TB.find(t => i + 1 <= t[0])[1]; p.rating = Math.max(40, Math.min(99, pr(50 + 49 * p.pts / top))); });
-  const k = S.snaps.length - 1;
+  const k = S.snaps.length - 1, VB = Object.fromEntries(fresh.map(p => [p.name, 5]));
+  /* bonusul de vot intră și în clasamentele săptămânilor de după vot (de la VOTE_FROM), altfel la săptămânile trecute votanții apar cu 5 puncte mai puțin */
+  S.snaps.forEach((sn, j) => { if (j === k || !S.weeks[j] || S.weeks[j].date < VOTE_FROM) return;
+    sn.forEach(r => { if (VB[r[0]]) r[2] += VB[r[0]]; });
+    sn.sort((a, b) => b[2] - a[2] || b[3] - a[3] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    const t = Math.max(1, ...sn.map(r => r[2]));
+    sn.forEach((r, i) => { r[1] = i + 1; r[8] = TB.find(q => i + 1 <= q[0])[1]; r[7] = Math.max(40, Math.min(99, pr(50 + 49 * r[2] / t))); }); });
   if (k >= 0) S.snaps[k] = S.players.map(p => [p.name, p.rank, p.pts, p.games, p.rate, p.cur, p.best, p.rating, p.tier, p.X, p.XT, p.ABS]);
 }
 const NEWB = [
@@ -1881,10 +1888,7 @@ async function grpCanvas(kind) {
   x.fillStyle = BG; x.fillRect(0, 0, W, H);
   const gr = x.createRadialGradient(W * .85, 0, 0, W * .85, 0, 720); gr.addColorStop(0, "rgba(200,240,60,.18)"); gr.addColorStop(1, "rgba(200,240,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   const n = S.snaps.length, L = S.snaps[n - 1], P0 = n > 1 ? S.snaps[n - 2] : [], wk = S.weeks[n - 1];
-  /* bonusul de vot e adăugat doar pe ultimul clasament (applyVoteBonus); îl punem și pe cel de dinainte, altfel votanții apar cu +5 și urcă fals */
-  const VB = Object.fromEntries(S.players.filter(p => p.voteBonus).map(p => [p.name, p.voteBonus]));
-  const P1 = !Object.keys(VB).length ? P0 : P0.map(r => { const q = r.slice(); q[2] += VB[r[0]] || 0; return q; }).sort((a, b) => b[2] - a[2] || b[3] - a[3] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((q, i) => (q[1] = i + 1, q));
-  const prev = Object.fromEntries(P1.map(r => [r[0], r])), lab = wk.label;
+  const prev = Object.fromEntries(P0.map(r => [r[0], r])), lab = wk.label;
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
   const fit = (t, X, Y, wt, size, fam, col, maxW, al) => { let s = size; x.fillStyle = col; x.textAlign = al || "left"; do { x.font = `${wt} ${s}px ${fam}`; s -= 1; } while (x.measureText(t).width > maxW && s > 18); x.fillText(t, X, Y); x.textAlign = "left"; };
   x.fillStyle = MUTE; x.font = `700 30px ${B}`; x.fillText("FOTBAL MIERCURI 20:00", 72, 110);
@@ -2561,7 +2565,7 @@ function pfNews(p, S) {
   const rows = [], k = S.snaps.length - 1, ev = DATA.settings.streak_every || 4, tl = pfTimeline(p, S);
   const lp = S.weeks.map((w, i) => i).filter(i => S.weeks[i].status === "Jucat").pop();
   const cs = lp != null && S.snaps[lp] && S.snaps[lp].find(r => r[0] === p.name), ps = lp > 0 && S.snaps[lp - 1].find(r => r[0] === p.name);
-  const vb = lp === k ? (p.voteBonus || 0) : 0, dp = cs && ps ? cs[2] - ps[2] - vb : 0, cur = lp != null && S.weeks[lp] && S.weeks[lp].date >= pfToday();
+  dp = cs && ps ? cs[2] - ps[2] : 0, cur = lp != null && S.weeks[lp] && S.weeks[lp].date >= pfToday();
   if (dp > 0) rows.push(["⚡", `+${dp} puncte ${cur ? "miercurea asta" : "miercurea trecută"}`, `#${cs[1]}`]);
   const t4 = tl.slice(-4)[0], nb = pfBadges(p, S).filter(b => b.vis && b.earned && b.date && t4 && b.date >= t4.date).sort((a, b) => a.date < b.date ? 1 : -1)[0];
   if (nb) rows.push([nb.e, `Insignă nouă: ${nb.n}`, pfShort(nb.date)]);
