@@ -1881,7 +1881,10 @@ async function grpCanvas(kind) {
   x.fillStyle = BG; x.fillRect(0, 0, W, H);
   const gr = x.createRadialGradient(W * .85, 0, 0, W * .85, 0, 720); gr.addColorStop(0, "rgba(200,240,60,.18)"); gr.addColorStop(1, "rgba(200,240,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   const n = S.snaps.length, L = S.snaps[n - 1], P0 = n > 1 ? S.snaps[n - 2] : [], wk = S.weeks[n - 1];
-  const prev = Object.fromEntries(P0.map(r => [r[0], r])), lab = wk.label;
+  /* bonusul de vot e adăugat doar pe ultimul clasament (applyVoteBonus); îl punem și pe cel de dinainte, altfel votanții apar cu +5 și urcă fals */
+  const VB = Object.fromEntries(S.players.filter(p => p.voteBonus).map(p => [p.name, p.voteBonus]));
+  const P1 = !Object.keys(VB).length ? P0 : P0.map(r => { const q = r.slice(); q[2] += VB[r[0]] || 0; return q; }).sort((a, b) => b[2] - a[2] || b[3] - a[3] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((q, i) => (q[1] = i + 1, q));
+  const prev = Object.fromEntries(P1.map(r => [r[0], r])), lab = wk.label;
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
   const fit = (t, X, Y, wt, size, fam, col, maxW, al) => { let s = size; x.fillStyle = col; x.textAlign = al || "left"; do { x.font = `${wt} ${s}px ${fam}`; s -= 1; } while (x.measureText(t).width > maxW && s > 18); x.fillText(t, X, Y); x.textAlign = "left"; };
   x.fillStyle = MUTE; x.font = `700 30px ${B}`; x.fillText("FOTBAL MIERCURI 20:00", 72, 110);
