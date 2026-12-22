@@ -312,7 +312,7 @@ function buildData(rows, base) {
   const MN = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
   const out = { group: GROUP, updated: UPDATED, legend: base.legend, badges: base.badges, live: true,
     settings: { streak_every: STREAK_EVERY, streak_bonus: STREAK_BONUS, guest_points: GUEST_POINTS, cota_weeks: COTA_WEEKS }, seasons: {} };
-  [...new Set(ALLW.map(w => w.date.slice(0, 4)))].sort().forEach(season => {
+  [...new Set(ALLW.map(w => w.date.slice(0, 4)))].filter(y => y < "2027").sort().forEach(season => {  /* rezultatele votului din 2026 rămân pe sezonul 2026 */
     const weeks = ALLW.filter(w => w.date.slice(0, 4) === season), { played, st, order } = compute(weeks);
     const cotaOrder = [...order].sort((a, b) => st[b].cota - st[a].cota || st[b].cotaGames - st[a].cotaGames || (a < b ? -1 : a > b ? 1 : 0));
     const statuses = weeks.map(w => w.status);
