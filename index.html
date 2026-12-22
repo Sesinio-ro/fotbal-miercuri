@@ -1053,6 +1053,7 @@ dialog#grpdlg::backdrop { background: rgba(5, 8, 14, .7); }
           <div class="chips" id="seasons" role="group" aria-label="Sezon"></div>
         </div>
       </div>
+      <div class="preb" id="preb" hidden></div>
       <div class="meta" id="meta"></div>
           <div class="wx" id="wx" hidden><img class="wxbg" id="wxbg" alt="" aria-hidden="true">
       <div class="wxt"><span class="ic" id="wxic"></span><b>Vremea la meci</b><span id="wxwhen"></span></div>
@@ -1299,14 +1300,14 @@ dialog#prof { scrollbar-gutter: stable; }
 #pwabtn { text-align: center; margin: 2px auto 14px; } #pwabtn[hidden] { display: none !important; }
 #pwabtn button { background: transparent; border: 1.5px solid var(--lime, #c6f432); color: var(--ink, #fff); font: inherit; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
 /* INSIGNE stil Steam: pătrat cu iconiță colorată, același în grilă, detalii și profil (22.12.2026) */
-.tl { position: relative; display: inline-grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 15px; font-size: 30px; line-height: 1; }
-.tl, .pf2bt { --m: var(--mute); border: 1.5px solid color-mix(in oklab, var(--m) 60%, var(--line)); background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--m) 34%, var(--panel-2)), color-mix(in oklab, var(--m) 7%, var(--panel-2)) 78%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
-.tl.k5, .pf2bt.bon { --m: var(--lime); border-color: var(--lime); }
-.tl.kr, .pf2bt.rare2, .pf2bt.aw { --m: var(--t-aur); border-color: var(--t-aur); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 14px -4px color-mix(in oklab, var(--t-aur) 70%, transparent); }
-.tl.kw, .pf2bt.wint { --m: var(--t-platina); border-color: var(--t-platina); }
-.tl.off, .pf2bt.g { background: var(--panel-2); border-color: color-mix(in oklab, var(--m) 30%, var(--line)); box-shadow: none; }
-.tl.off .e { filter: grayscale(1); opacity: .5; }
-.tl .p5 { position: absolute; top: -7px; right: -9px; font: 800 12px/1 var(--f-body); font-style: normal; padding: 4px 6px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); }
+.btile { position: relative; display: inline-grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 15px; font-size: 30px; line-height: 1; }
+.btile, .pf2bt { --m: var(--mute); border: 1.5px solid color-mix(in oklab, var(--m) 60%, var(--line)); background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--m) 34%, var(--panel-2)), color-mix(in oklab, var(--m) 7%, var(--panel-2)) 78%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.btile.k5, .pf2bt.bon { --m: var(--lime); border-color: var(--lime); }
+.btile.kr, .pf2bt.rare2, .pf2bt.aw { --m: var(--t-aur); border-color: var(--t-aur); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 14px -4px color-mix(in oklab, var(--t-aur) 70%, transparent); }
+.btile.kw, .pf2bt.wint { --m: var(--t-platina); border-color: var(--t-platina); }
+.btile.off, .pf2bt.g { background: var(--panel-2); border-color: color-mix(in oklab, var(--m) 30%, var(--line)); box-shadow: none; }
+.btile.off .e { filter: grayscale(1); opacity: .5; }
+.btile .p5 { position: absolute; top: -7px; right: -9px; font: 800 12px/1 var(--f-body); font-style: normal; padding: 4px 6px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); }
 .pf2bt .p5 { font-size: 11px; }
 #badges { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: auto; min-height: 0; gap: 8px; max-width: none; }
 #badges .brow, #badges .brow.rare, #badges .brow.bonus, #badges .brow.wint, #badges .brow.rare:not(.none), #badges .brow.wint:not(.bonus) { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 8px; padding: 12px 6px 11px; overflow: visible; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: none; animation: none; }
@@ -1318,9 +1319,14 @@ dialog#prof { scrollbar-gutter: stable; }
 #badges .brow.none .bt b { color: var(--mute); }
 @media (min-width: 700px) { #badges { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
 #badges .bnote { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--mute); }
-#bsheet .tl { width: 48px; height: 48px; font-size: 24px; border-radius: 12px; }
+#bsheet .btile { width: 48px; height: 48px; font-size: 24px; border-radius: 12px; }
 #bsheet .bh { gap: 14px; }
 .szn { margin: 12px 0 2px; width: 100%; max-width: 520px; display: grid; gap: 7px; --k: var(--lime); }
+main.pre > section:not(#prezentare), main.pre #meta, main.pre #kpis, main.pre #winter { display: none !important; }
+.preb { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 18px; max-width: 620px; margin: 14px 0; } .preb[hidden] { display: none; }
+.preb h2 { font-size: 24px; margin: 0; } .preb p { margin: 6px 0 0; color: var(--mute); line-height: 1.5; } .preb h3 { margin: 18px 0 4px; font-size: 15px; }
+.preb ul { list-style: none; margin: 0; padding: 0; } .preb li { display: grid; grid-template-columns: minmax(0, 1fr) auto 58px; gap: 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); } .preb li:first-child { border-top: 0; }
+.preb li b { font-size: 17px; font-variant-numeric: tabular-nums; } .preb li i { font-style: normal; font-size: 13px; color: var(--mute); }
 .szn[hidden] { display: none; } .szn.s2 { --k: var(--c-XT); } .szn.s3 { --k: var(--c-NS); }
 .szn .sz1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; }
 .szn .sz1 b { font-family: var(--f-display); font-size: 24px; font-weight: 800; line-height: 1; text-transform: uppercase; color: var(--ink); }
@@ -1680,7 +1686,7 @@ const BTABS27 = [["cinci", "+5 puncte"], ["prez", "Prezență"], ["clas", "Clasa
 /* iconițele insignelor, aceleași ca în profil (pfBadges). lime = +5, auriu = rară, albastru = iarnă, gri = neluată */
 const EMB = { debut: "🏃", maraton: "🎯", m50: "🏅", foc: "🚀", salvator: "🦸", gata: "🪑", cuvant: "🤝", plina: "🎉", faza: "⏱️", revenire: "🔁", wserie: "🧣", colind: "🎄", sanuan: "🎆", rege: "👑", iarnafier: "⚙️", lider1: "🥇", urca: "📈", inlot: "🏟️", titular: "📌", complet: "🧩", legenda: "🏆", zid: "🧱", semizeu: "🔱", racheta: "🛰️", liderluna: "📅", top3luna: "🔝", top5luna: "⭐" };
 const tileB = (id, on) => { const b5 = bonusB(season).includes(id);
-  return `<span class="tl${b5 ? " k5" : RARE_B.includes(id) ? " kr" : WINTER_B.includes(id) ? " kw" : ""}${on ? "" : " off"}"><span class="e" aria-hidden="true">${EMB[id] || "🏅"}</span>${b5 ? '<em class="p5">+5</em>' : ""}</span>`; };
+  return `<span class="btile${b5 ? " k5" : RARE_B.includes(id) ? " kr" : WINTER_B.includes(id) ? " kw" : ""}${on ? "" : " off"}"><span class="e" aria-hidden="true">${EMB[id] || "🏅"}</span>${b5 ? '<em class="p5">+5</em>' : ""}</span>`; };
 let BTAB = "", BTAB_S = "";
 let CUR_P = null; const STATE_P = () => CUR_P;
 function renderBadgeTabs(P) {
@@ -1813,10 +1819,21 @@ function renderNav() {
   setOn("prezentare");
 }
 
+/* SEZONUL URMĂTOR în selector: apare cu 31 de zile înainte și rămâne până la prima miercuri trecută în sheet; se deschide cu o vedere simplă, fără clasament */
+let preS = null;
+const nextS = () => { const t = new Date(); t.setDate(t.getDate() + 31); const s = seasonOf(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`); return s > seasons[seasons.length - 1] ? s : null; };
 function renderSeasons() {
-  $("seasons").innerHTML = seasons.length > 1 ? seasons.map(s => `<button class="chip" aria-pressed="${s === season}" data-s="${s}">${seasonLbl(s)}</button>`).join("") : "";
-  $("seasons").querySelectorAll("button").forEach(b => b.onclick = () => { season = b.dataset.s; at = null; stopPlay(); renderStatic(); render(); });
+  const nx = nextS(), L = nx ? [...seasons, nx] : seasons; if (preS !== nx) preS = null;
+  $("seasons").innerHTML = L.length > 1 ? L.map(s => `<button class="chip" aria-pressed="${s === (preS || season)}" data-s="${s}">${seasonLbl(s)}</button>`).join("") : "";
+  $("seasons").querySelectorAll("button").forEach(b => b.onclick = () => { const s = b.dataset.s; preS = DATA.seasons[s] ? null : s; season = preS ? seasons[seasons.length - 1] : s; at = null; stopPlay(); renderStatic(); render(); });
 }
+function paintPre() {
+  document.querySelector("main").classList.toggle("pre", !!preS); $("preb").hidden = !preS; if (!preS) return;
+  const f = seasonWeds(preS)[0], r = preS.endsWith("-2");
+  $("seasonlbl").textContent = seasonLbl(preS);
+  $("preb").innerHTML = `<h2>Clasamentul e gol</h2><p>Se umple după prima miercuri din ${r ? "Retur" : "Tur"}, pe ${+f.slice(8)} ${r ? "iulie" : "ianuarie"}. Punctele din sezonul trecut rămân în ${seasonLbl(seasons[seasons.length - 1])}.</p>${preS === "2027" ? `<h3>Ce se schimbă la puncte</h3><ul><li><span>Ai intrat de pe rezervă</span><b>+15</b><i>era +12</i></li><li><span>Invitat adus când nu ne strângeam</span><b>+5</b><i>era +2</i></li><li><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata</span><b>+5</b><i>era 0</i></li></ul>` : ""}`;
+}
+document.addEventListener("click", e => { const a = preS && e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") !== "#prezentare") { preS = null; render(); } }, true); /* un link din meniu duce la sezonul cu date */
 
 /* ===== bandă de știri: automate din clasament + manuale din foaia separată "Fotbal Miercuri 20:00 - Stiri" ===== */
 let MANUAL_NEWS = [];
@@ -1887,7 +1904,7 @@ function autoNews(S) {
     if (lw && lw.m != null && lw.m >= 1) add("⏱️", `Lotul de miercuri ${w.label} s-a strâns în ${B(fmtMin(lw.m))}${lw.m === sg.rec ? " · record!" : lw.m <= sg.med ? " · mai repede ca de obicei" : ""}`, { cls: lw.m <= 60 ? "up" : "" });
     add("⚡", `Recordul de înscriere: lot complet în ${B(fmtMin(sg.rec))} (${sg.recW[0]})`); }
   // următorul meci
-  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw));
+  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw)); while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 4)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători */
   add("⏭️", `Următorul meci: miercuri ${String(nx.getDate()).padStart(2, "0")}.${String(nx.getMonth() + 1).padStart(2, "0")}, ora 20:00 · înscrieri de marți, 9:30`);
   return N;
 }
@@ -2198,7 +2215,7 @@ function render() {
   applySignup(); calcChamp(); renderWinter();
   const S = S_(), P = S.players, W = S.weeks, K = S.kpi;
   renderSeasons(); renderSeason(S);
-  $("seasonlbl").textContent = seasonLbl(season);
+  $("seasonlbl").textContent = seasonLbl(season); paintPre();
   $("meta").textContent = `${fmtDate(W[0].date)} – ${fmtDate(W[W.length - 1].date)} · ${K.members} membri în grup · actualizat ${fmtDate(DATA.updated)}`;
   $("sidefoot").textContent = `Actualizat ${fmtDate(DATA.updated)}`;
   const active = P.filter(p => p.rate >= .35).length, full = W.filter(w => w.status === "Jucat" && w.played >= 12).length;
@@ -3059,6 +3076,7 @@ loadHex().then(R => { RATINGS = R; HEX_ON = true; render(); renderNotes(); const
   const pad = n => String(n).padStart(2, "0");
   const now = new Date(); const nx = new Date(now); nx.setHours(0, 0, 0, 0);
   const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && now.getHours() >= 21 ? 7 : dw));
+  while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 4)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători (aceleași zile ca PAUSE din intro): cardul apare când prognoza ajunge la primul meci */
   const D = `${nx.getFullYear()}-${pad(nx.getMonth() + 1)}-${pad(nx.getDate())}`;
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&past_days=1&forecast_days=10&timezone=Europe%2FBucharest`;
