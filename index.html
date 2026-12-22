@@ -1298,16 +1298,16 @@ dialog#prof { scrollbar-gutter: stable; }
 #pwa .pw-act button.go { background: var(--lime, #c6f432); border-color: var(--lime, #c6f432); color: var(--lime-ink, #0b111b); }
 #pwabtn { text-align: center; margin: 2px auto 14px; } #pwabtn[hidden] { display: none !important; }
 #pwabtn button { background: transparent; border: 1.5px solid var(--lime, #c6f432); color: var(--ink, #fff); font: inherit; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
-/* INSIGNE ca ecusoane + numărătoarea sezonului (22.12.2026) */
-.shd { position: relative; display: inline-grid; place-items: center; width: 52px; height: 58px; flex: none; --m: var(--mute); color: var(--ink); }
-.shd > svg.sb { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shd .s1 { fill: color-mix(in oklab, var(--m) 30%, var(--panel)); stroke: var(--m); stroke-width: 1.6; }
-.shd .s2 { fill: color-mix(in oklab, var(--m) 16%, var(--panel)); }
-.shd > svg:not(.sb) { position: relative; width: 46%; height: 42%; margin-top: -4%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shd .sx { position: relative; margin-top: -6%; font: 800 18px/1 var(--f-display); } .pf2ics .shd .sx { font-size: 13px; }
-.shd.k5 { --m: var(--lime); } .shd.kr { --m: var(--t-aur); } .shd.kw { --m: var(--t-platina); }
-.shd.off { color: var(--mute); } .shd.off .s1 { fill: var(--panel-2); stroke: color-mix(in oklab, var(--m) 45%, var(--line)); stroke-dasharray: 3 2.4; } .shd.off .s2 { fill: transparent; }
-.shd .p5 { position: absolute; right: -7px; bottom: 3px; font: 800 12px/1 var(--f-body); font-style: normal; padding: 4px 6px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); border: 2px solid var(--panel); }
+/* INSIGNE stil Steam: pătrat cu iconiță colorată, același în grilă, detalii și profil (22.12.2026) */
+.tl { position: relative; display: inline-grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 15px; font-size: 30px; line-height: 1; }
+.tl, .pf2bt { --m: var(--mute); border: 1.5px solid color-mix(in oklab, var(--m) 60%, var(--line)); background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--m) 34%, var(--panel-2)), color-mix(in oklab, var(--m) 7%, var(--panel-2)) 78%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.tl.k5, .pf2bt.bon { --m: var(--lime); border-color: var(--lime); }
+.tl.kr, .pf2bt.rare2, .pf2bt.aw { --m: var(--t-aur); border-color: var(--t-aur); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 14px -4px color-mix(in oklab, var(--t-aur) 70%, transparent); }
+.tl.kw, .pf2bt.wint { --m: var(--t-platina); border-color: var(--t-platina); }
+.tl.off, .pf2bt.g { background: var(--panel-2); border-color: color-mix(in oklab, var(--m) 30%, var(--line)); box-shadow: none; }
+.tl.off .e { filter: grayscale(1); opacity: .5; }
+.tl .p5 { position: absolute; top: -7px; right: -9px; font: 800 12px/1 var(--f-body); font-style: normal; padding: 4px 6px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); }
+.pf2bt .p5 { font-size: 11px; }
 #badges { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: auto; min-height: 0; gap: 8px; max-width: none; }
 #badges .brow, #badges .brow.rare, #badges .brow.bonus, #badges .brow.wint, #badges .brow.rare:not(.none), #badges .brow.wint:not(.bonus) { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 8px; padding: 12px 6px 11px; overflow: visible; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: none; animation: none; }
 #badges .brow:hover, #badges .brow:focus-visible { border-color: var(--lime) !important; }
@@ -1318,14 +1318,8 @@ dialog#prof { scrollbar-gutter: stable; }
 #badges .brow.none .bt b { color: var(--mute); }
 @media (min-width: 700px) { #badges { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
 #badges .bnote { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--mute); }
-#bsheet .shd, .pf2ics .shd { width: 40px; height: 45px; }
-.pf2tiles { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 12px 8px; }
-.pf2bt, .pf2bt.bon, .pf2bt.rare2, .pf2bt.aw, .pf2bt.g { aspect-ratio: auto; min-height: 62px; background: none; border: 0; border-radius: 10px; box-shadow: none; padding: 0; display: grid; justify-items: center; align-content: start; gap: 4px; }
-.pf2bt .shd { width: 48px; height: 54px; }
-.pf2bt .shd .p5 { top: auto; right: -7px; bottom: 2px; font-size: 11px; padding: 3px 5px; }
-.pf2bt .pbm { position: static; width: 44px; height: 4px; }
-.pf2ics .shd .p5 { display: none; }
-@media (max-width: 640px) { .pf2ics .shd { width: 34px; height: 38px; flex: 0 1 34px; } }
+#bsheet .tl { width: 48px; height: 48px; font-size: 24px; border-radius: 12px; }
+#bsheet .bh { gap: 14px; }
 .szn { margin: 12px 0 2px; width: 100%; max-width: 520px; display: grid; gap: 7px; --k: var(--lime); }
 .szn[hidden] { display: none; } .szn.s2 { --k: var(--c-XT); } .szn.s3 { --k: var(--c-NS); }
 .szn .sz1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; }
@@ -1683,12 +1677,10 @@ const BTABS26 = [["rare", "Rare"], ["prez", "Prezență"], ["clas", "Clasament"]
 const BCAT26 = { rare: ["lider1", "legenda", "zid", "racheta", "liderluna"], prez: ["semizeu", "maraton", "foc", "gata", "cuvant", "faza", "complet", "salvator", "revenire", "debut"], clas: ["urca", "inlot", "titular", "top3luna", "top5luna"], iarna: ["wserie", "colind", "sanuan", "rege", "iarnafier"] };
 const BCAT27 = { cinci: ["foc", "cuvant", "salvator", "gata", "wserie", "colind"], prez: ["maraton", "semizeu", "faza", "sanuan"], clas: ["titular", "liderluna", "top3luna", "top5luna"], rare: ["legenda", "zid", "racheta"] };
 const BTABS27 = [["cinci", "+5 puncte"], ["prez", "Prezență"], ["clas", "Clasament"], ["rare", "Rare"]];
-/* ecuson: lime = +5 puncte, auriu = rară, albastru = iarnă, gri = restul; contur punctat = neluată */
-const BX = { m10: "debut", m50: "maraton", serie4: "foc", serii3: "foc", serii5: "foc", salv1: "salvator", aduce: "colind", plina: "complet", iarna: "wserie", perfecta: "liderluna", gheata: "wserie" };
-const BTX = { m10: "10", serie4: "×4", serii3: "3×4", serii5: "5×4", gheata: "0°" };
-const bIcon = id => BTX[id] ? `<b class="sx">${BTX[id]}</b>` : id.startsWith("aw:") ? ICON[AWARD_ICON[id.slice(3)] || "trophy"] : id === "m10" ? ICON.ball : id === "aduce" ? ICON.users : BSVG[id] || BSVG[BX[id]] || ICON[BADGE_ICON[id] || "trophy"];
-const shield = (id, on, aw) => { const b5 = bonusB(season).includes(id) || id === "serie4", k = b5 ? "k5" : aw || RARE_B.includes(id) ? "kr" : WINTER_B.includes(id) || ["iarna", "perfecta", "gheata"].includes(id) ? "kw" : "";
-  return `<span class="shd ${k}${on ? "" : " off"}"><svg class="sb" viewBox="0 0 48 54" aria-hidden="true"><path class="s1" d="M24 2l20 6v19c0 13-9 21-20 25C13 48 4 40 4 27V8z"/><path class="s2" d="M24 5.2v43.3C14.500 44.600 6.800 37.800 6.800 27V10.200z"/></svg>${bIcon(id)}${b5 ? '<em class="p5">+5</em>' : ""}</span>`; };
+/* iconițele insignelor, aceleași ca în profil (pfBadges). lime = +5, auriu = rară, albastru = iarnă, gri = neluată */
+const EMB = { debut: "🏃", maraton: "🎯", m50: "🏅", foc: "🚀", salvator: "🦸", gata: "🪑", cuvant: "🤝", plina: "🎉", faza: "⏱️", revenire: "🔁", wserie: "🧣", colind: "🎄", sanuan: "🎆", rege: "👑", iarnafier: "⚙️", lider1: "🥇", urca: "📈", inlot: "🏟️", titular: "📌", complet: "🧩", legenda: "🏆", zid: "🧱", semizeu: "🔱", racheta: "🛰️", liderluna: "📅", top3luna: "🔝", top5luna: "⭐" };
+const tileB = (id, on) => { const b5 = bonusB(season).includes(id);
+  return `<span class="tl${b5 ? " k5" : RARE_B.includes(id) ? " kr" : WINTER_B.includes(id) ? " kw" : ""}${on ? "" : " off"}"><span class="e" aria-hidden="true">${EMB[id] || "🏅"}</span>${b5 ? '<em class="p5">+5</em>' : ""}</span>`; };
 let BTAB = "", BTAB_S = "";
 let CUR_P = null; const STATE_P = () => CUR_P;
 function renderBadgeTabs(P) {
@@ -1706,7 +1698,7 @@ function renderBadgeTabs(P) {
   const rows = BCAT[BTAB].filter(id => rowsAll[id]).map(id => rowsAll[id]).sort((a, b) => (b.who.length > 0) - (a.who.length > 0) || a.who.length - b.who.length);
   box.innerHTML = rows.map(({ id, n, who }) => {
     const bn = bonusB(season).includes(id), cls = (bn ? " bonus" : RARE_B.includes(id) ? " rare" : "") + (WINTER_B.includes(id) ? " wint" : "");
-    return `<div class="brow ${who.length ? "" : "none"}${cls}${wait ? " wait" : ""}" data-b="${id}" role="button" tabindex="0">${shield(id, who.length > 0)}
+    return `<div class="brow ${who.length ? "" : "none"}${cls}${wait ? " wait" : ""}" data-b="${id}" role="button" tabindex="0">${tileB(id, who.length > 0)}
       <span class="bt"><b>${esc(n)}</b><small>${who.length === 0 ? "nimeni încă" : who.length === 1 ? "un jucător" : who.length + (who.length >= 20 ? " de" : "") + " jucători"}</small></span>
       <span class="bw">${who.length ? who.slice(0, 3).map(p => `<button class="pchip" data-p="${esc(p.name)}">${esc(p.name)}</button>`).join("") + (who.length > 3 ? `<span class="more">+${who.length - 3}</span>` : "") : '<span class="muted">' + (wait ? "Încă neînceput" : "Încă nimeni") + "</span>"}</span></div>`; }).join("") + nt;
   hideBSheet();
@@ -1715,7 +1707,7 @@ function hideBSheet() { const s = $("bsheet"); if (s) s.classList.remove("on"); 
 function showBSheet(id, el) {
   const s = $("bsheet"), r = (DATA.badges || []).find(b => b[0] === id); if (!s || !r) return;
   const who = (STATE_P() || []).filter(p => (p.badges || []).includes(id)), bn = bonusB(season).includes(id);
-  s.innerHTML = `<button type="button" class="bx" aria-label="Închide">✕</button><div class="bh">${shield(id, who.length > 0)}<div><b>${esc(r[1])}</b><small>${who.length} ${who.length === 1 ? "jucător" : "jucători"}</small></div></div>
+  s.innerHTML = `<button type="button" class="bx" aria-label="Închide">✕</button><div class="bh">${tileB(id, who.length > 0)}<div><b>${esc(r[1])}</b><small>${who.length} ${who.length === 1 ? "jucător" : "jucători"}</small></div></div>
     <p class="bd">${esc(bDesc(id, r[2], season).replace(/\s*Bonusul se dă o singură dată\.?/, "").replace(/\.$/, ""))}${bn ? B5_27.includes(id) ? ". Aduce +5 puncte, o dată pe sezon." : ". Aduce +5 puncte, o singură dată." : ""}</p>${who.length ? `<div class="bwho">${who.map(p => `<button class="pchip" data-p="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>` : ""}`;
   s.classList.add("on");
   if (el) { const r = el.getBoundingClientRect(), sw = s.offsetWidth, sh = s.offsetHeight; let top = r.top - sh - 8; if (top < 8) top = r.bottom + 8; s.style.left = Math.max(12, Math.min(innerWidth - sw - 12, r.left + r.width / 2 - sw / 2)) + "px"; s.style.top = top + "px"; }
@@ -2639,13 +2631,13 @@ function pfBadgePanel(p, S) {
     const sub = b.award ? (b.tag || "") : b.earned ? [b.date ? `Câștigată ${pfShort(b.date)}` : "", b.tag && b.tag !== "+5 puncte" ? b.tag : ""].filter(Boolean).join(" · ") : (b.goal ? `${b.cur} din ${b.goal}${b.note ? " · " + b.note : ""}` : (b.note || ""));
     const rr = b.award ? '<small class="rr rare">Premiul sezonului</small>' : b.earned && R[b.k] ? `<small class="rr${rare(b) ? " rare" : ""}">${rare(b) ? "Rar · " : ""}${R[b.k]} din ${N} jucători</small>` : "";
     const b5 = bonusB(season).includes(b.k) || b.k === "serie4", pct = !b.earned && b.goal ? Math.round(100 * b.cur / b.goal) : -1;
-    return `<button type="button" class="pf2bt${b.earned ? "" : " g"}${b.award ? " aw" : ""}${b5 ? " bon" : RARE_B.includes(b.k) ? " rare2" : ""}" aria-label="${esc(b.n)}">${shield(b.k, b.earned, b.award)}${pct >= 0 ? `<i class="pbm"><u style="width:${pct}%"></u></i>` : ""}
+    return `<button type="button" class="pf2bt${b.earned ? "" : " g"}${b.award ? " aw" : ""}${b5 ? " bon" : RARE_B.includes(b.k) ? " rare2" : b.season ? " wint" : ""}" aria-label="${esc(b.n)}"><span class="e">${b.e}</span>${b5 ? '<em class="p5">+5</em>' : ""}${pct >= 0 ? `<i class="pbm"><u style="width:${pct}%"></u></i>` : ""}
       <span class="tip"><b>${esc(b.n)}${b5 ? '<em class="p5">+5</em>' : ""}</b>${b.d ? `<small>${esc(b.d)}</small>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}${rr}${pct >= 0 ? `<i class="pb"><u style="width:${pct}%"></u></i>` : ""}</span></button>`; };
   const todo = [...base.filter(b => !b.earned && b.goal).sort((a, b) => b.cur / b.goal - a.cur / a.goal), ...base.filter(b => !b.earned && !b.goal)];
   const sec = (t, a) => a.length ? `<h4>${t}</h4><div class="pf2tiles">${a.map(tile).join("")}</div>` : "";
   return `<div class="panel pf2bdg"><span class="eyebrow">Insigne</span>
     <button type="button" class="pf2sum" data-pf2tog="1" aria-expanded="false"><span class="t"><b>${earnedB.length} din ${L.length} insigne</b>${extra ? `<span>${extra}</span>` : ""}</span><i class="pb"><u style="width:${L.length ? Math.round(100 * earnedB.length / L.length) : 0}%"></u></i>
-      <span class="pf2ics">${strip.map(b => `<span title="${esc(b.n)}">${shield(b.k, b.earned, b.award)}</span>`).join("")}${more > 0 ? `<span class="pf2more">+${more}</span>` : ""}</span></button>
+      <span class="pf2ics">${strip.map(b => `<span class="pf2b${b.earned ? "" : " g"}" title="${esc(b.n)}">${b.e}</span>`).join("")}${more > 0 ? `<span class="pf2more">+${more}</span>` : ""}</span></button>
     <div class="pf2grid">${sec("Premiile sezonului", AW)}${sec("Câștigate", base.filter(b => b.earned))}${win.length ? sec(win[0].season, win) : ""}${sec("Ce poți câștiga", todo)}</div><div class="pf2pop" role="tooltip"></div></div>`;
 }
 
