@@ -79,7 +79,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .nav a:hover { color: var(--ink); background: var(--panel); }
 .nav a.on { color: var(--lime-ink); background: var(--lime); }
 .side .foot { margin-top: auto; font-size: 12px; color: var(--mute); padding: 0 8px; }
-main { min-width: 0; padding: 26px 40px 56px; display: grid; gap: 34px; max-width: 1480px; width: 100%; margin: 0 auto; }
+main { min-width: 0; padding: 26px 40px 56px; display: grid; align-content: start; gap: 34px; max-width: 1480px; width: 100%; margin: 0 auto; }
 .pitchwrap { max-width: 1100px; width: 100%; margin: 0 auto; }
 section { display: grid; gap: 14px; scroll-margin-top: 20px; min-width: 0; }
 .sechead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; }
@@ -1008,6 +1008,7 @@ dialog#grpdlg::backdrop { background: rgba(5, 8, 14, .7); }
 .heat td.hx { background: color-mix(in oklab, var(--lime) 34%, transparent) !important; }
 .heat td.hx .cell { outline: 2px solid var(--lime); outline-offset: 1px; }
 .heat td { cursor: crosshair; }
+.heat.hsez table { width: 100%; } .heat.hsez td:not(.n) .cell { width: 100%; min-width: 22px; height: 22px; } .heat.hsez td.n { white-space: nowrap; width: 1%; } .heat .hfut { opacity: .45; cursor: default; }
 .heat .cell { transition: opacity .12s; }
 .heat.hov td:not(.hr):not(.hc) .cell { opacity: .28; }
 
@@ -1387,10 +1388,11 @@ const PTS27 = { "J+": 15 }, GUEST27 = 5;
 const ptAt = (P, c, d) => d >= "2027" && c in PTS27 ? PTS27[c] : (P[c] ?? 0), guestAt = (g, d) => d >= "2027" ? GUEST27 : g;
 /* insigne scoase din 2027; în 2026 rămân cum au fost câștigate */
 const OFF27 = ["debut", "plina", "revenire", "m50", "urca", "complet", "inlot", "lider1", "iarnafier", "rege"];
-const bOff = (id, s) => s >= "2027" && OFF27.includes(id);
+const bOff = (id, s) => s >= "2027" ? OFF27.includes(id) : id === "anul"; /* „Tot anul” există doar din 2027 */
 /* praguri pe sezon: 2026 = un an, din 2027 = 6 luni (26 de miercuri). Alese pe datele din 2026 împărțite în două jumătăți. */
 const TH = s => s >= "2027" ? { maraton: 15, foc: 8, salvator: 3, gata: 2, cuvant: 10, legenda: 20, zid: 12, titular: 12, gheata: 3 } : { maraton: 20, foc: 8, salvator: 2, gata: 3, cuvant: 10, legenda: 40, zid: 20, titular: 8, gheata: 1 };
-/* insigne care aduc +5: din 2027 și cele de dificultate medie (o dată pe sezon, fără +20%, nu intră în cotă). Oglinda lui B5 din fotbal.py */
+/* insigne care aduc puncte: din 2027 cele medii +5 și cele grele +10 (o dată pe sezon, fără +20%, nu intră în cotă). Oglinda lui B5_27 / B10_27 din fotbal.py */
+const B10_27 = ["legenda", "zid", "racheta", "anul"], bPts = (id, s) => s >= "2027" && B10_27.includes(id) ? 10 : bonusB(s).includes(id) ? 5 : 0;
 const B5_27 = ["foc", "cuvant", "salvator", "gata"], bonusB = s => s >= "2027" ? [...B5_27, "wserie", "colind"] : ["wserie", "colind"];
 const BD27 = { maraton: "15 meciuri jucate în sezon", foc: "8 meciuri jucate la rând", salvator: "De 3 ori ai intrat de pe rezervă sau ai adus un invitat", gata: "De 2 ori pe lista de rezerve", cuvant: "Primele 10 meciuri fără nicio retragere", legenda: "20 de meciuri jucate în sezon", zid: "12 meciuri la rând, fără nicio pauză", titular: "12 săptămâni la rând în primele 12 locuri", racheta: "Ai urcat 8 locuri în 4 săptămâni și ai ajuns în primele 12", gheata: "3 seri la 0° sau mai puțin (temperatura reală)" };
 const bDesc = (id, d, s) => s >= "2027" && BD27[id] || d;
@@ -1449,14 +1451,21 @@ function buildData(rows, base) {
   (() => { const wr = {}; ALLW.forEach(w => { if (!inWinter(w.date) || w.status !== "Jucat") return;
       MEM.forEach(m => { const c = CODES[m][w.i] || ""; if (PLAYED(c)) { wr[m] = (wr[m] || 0) + 1; if (wr[m] === 4 && !WSB[m]) WSB[m] = w.date; } else if (c !== "M") wr[m] = 0; }); });
     const gc = WCNT; GUESTS.filter(g => g[2] === "Da" && inWinter(g[0])).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).forEach(([d, by]) => { gc[by] = (gc[by] || 0) + 1; if (gc[by] === 4 && !WCB[by]) WCB[by] = d; }); })();
-  function compute(weeks) {
+  /* Rachetă (din 2027, +10): prima miercuri în care ai urcat 8 locuri în 4 săptămâni și ești în primele 12. Locurile se iau din clasamentul fără aceste +10, ca să nu se influențeze singure. */
+  const RKT = {}, turGames = m => ALLW.filter(w => seasonOf(w.date) === seasonOf(ALLW[ALLW.length - 1].date).slice(0, 4) && w.status === "Jucat" && PLAYED(CODES[m][w.i] || "")).length;
+  function rocket(sk) { if (RKT[sk]) return RKT[sk]; const W = ALLW.filter(w => seasonOf(w.date) === sk), O = W.map((_, k) => compute(W.slice(0, k + 1), true).order), out = RKT[sk] = {}; let cnt = 0;
+    W.forEach((w, k) => { if (w.status !== "Jucat") return; cnt++; if (cnt < 4 || k < 8) return; O[k].slice(0, 12).forEach((m, i) => { const b = O[k - 4].indexOf(m); if (!out[m] && b >= 0 && b - i >= 8) out[m] = w.date; }); });
+    return out; }
+  function compute(weeks, raw) {
     const played = weeks.filter(w => w.status === "Jucat"), gs = {}, gpts = {}, gcnt = {};
     GUESTS.forEach(([d, by, sh]) => { if (!weeks.length || seasonOf(d) !== seasonOf(weeks[0].date)) return; if (sh === "Da") { gs[by] = (gs[by] || 0) + 1; (gpts[d] = gpts[d] || {})[by] = ((gpts[d] || {})[by] || 0) + wInt(guestAt(GUEST_POINTS, d), d); (gcnt[d] = gcnt[d] || {})[by] = ((gcnt[d] || {})[by] || 0) + 1; } });
-    const st = {}, th = weeks.length && weeks[0].date >= "2027" ? TH(seasonOf(weeks[0].date)) : null;
+    const st = {}, th = weeks.length && weeks[0].date >= "2027" ? TH(seasonOf(weeks[0].date)) : null, sk0 = th ? seasonOf(weeks[0].date) : "", rkt = th && !raw ? rocket(sk0) : {};
+    const turG = m => sk0.endsWith("-2") ? ALLW.filter(w => seasonOf(w.date) === sk0.slice(0, 4) && w.status === "Jucat" && PLAYED(CODES[m][w.i] || "")).length : 0;
     MEM.forEach(m => {
       const s = { base: 0, bonus: 0, games: 0, cur: 0, best: 0, R: 0, JP: 0, X: 0, XT: 0, ABS: 0, NS: 0, AN: 0, M: 0, signups: 0, guests: gs[m] || 0, mp: 0 };
-      let run = 0, gq = 0; s.b5 = {};
-      const chk = w => { if (!th) return; const on = (k, ok) => { if (ok && !s.b5[k]) { s.b5[k] = w.date; s.bonus += 5; } };  /* odată luată, insigna și cele 5 puncte rămân */
+      let run = 0, gq = 0; s.b5 = {}; const tg = turG(m);
+      const chk = w => { if (!th) return; const on = (k, ok, n = 5) => { if (ok && !s.b5[k]) { s.b5[k] = w.date; s.bonus += n; } };  /* odată luată, insigna și punctele ei rămân */
+        on("legenda", s.games >= th.legenda, 10); on("zid", run >= th.zid, 10); on("racheta", rkt[m] === w.date, 10); on("anul", tg >= 10 && s.games >= 10, 10);
         on("foc", run >= th.foc); on("cuvant", s.games === th.cuvant && s.X + s.XT + s.NS === 0); on("salvator", s.JP + gq >= th.salvator); on("gata", s.R + s.JP >= th.gata); };
       weeks.forEach(w => { gq += (gcnt[w.date] || {})[m] || 0; const c = CODES[m][w.i] || "";
         s.base += wInt(P(c, w.date), w.date) + ((gpts[w.date] || {})[m] || 0);
@@ -1510,7 +1519,7 @@ function buildData(rows, base) {
       if (season >= "2027") b.push(...Object.keys(x.b5)); else { if (x.best >= 8) b.push("foc"); if (x.JP + x.guests >= 2) b.push("salvator");
         if (x.R + x.JP >= 3) b.push("gata"); if (x.games >= 10 && x.X + x.XT + x.NS === 0) b.push("cuvant"); }
       if (x.games >= 1) b.push("debut"); const lastD = weeks.length ? weeks[weeks.length - 1].date : ""; if (wOn && WSB[nm] && WSB[nm] <= lastD) b.push("wserie"); if (wOn && WCB[nm] && WCB[nm] <= lastD) b.push("colind");
-      if (x.games >= th.legenda) b.push("legenda"); if (x.best >= th.zid) b.push("zid");
+      if (season < "2027") { if (x.games >= th.legenda) b.push("legenda"); if (x.best >= th.zid) b.push("zid"); }
       if (x.games >= 10 && x.rate >= 0.5) b.push("semizeu");
       if (codes.filter((c, i) => full12[i] && PLAYED(c)).length >= 5) b.push("complet");
       if (WK.fer[nm]) b.push("iarnafier"); if (WK.sa[nm] && season === WINTER.to.slice(0, 4)) b.push("sanuan"); if (WK.king === nm) b.push("rege");
@@ -1521,7 +1530,7 @@ function buildData(rows, base) {
     const players = order.map((m, i) => { const x = st[m], codes = weeks.map(w => CODES[m][w.i] || "");
       return { rank: i + 1, name: m, tier: x.tier, rating: x.rating, pts: x.pts, games: x.games, rate: r3(x.rate), cur: x.cur, best: x.best, bonus: x.bonus,
         R: x.R, JP: x.JP, X: x.X, XT: x.XT, ABS: x.ABS, NS: x.NS, M: x.M, AN: x.AN, guests: x.guests, cota: x.cota, cotaGames: x.cotaGames,
-        cotaRank: cotaOrder.indexOf(m) + 1, codes, badges: badges(x, codes, m), wguests: WCNT[m] || 0, b5: season >= "2027" ? x.b5 : undefined, f12: codes.filter((c, i) => full12[i] && PLAYED(c)).length }; });
+        cotaRank: cotaOrder.indexOf(m) + 1, codes, badges: badges(x, codes, m), wguests: WCNT[m] || 0, b5: season >= "2027" ? x.b5 : undefined, tur: season.endsWith("-2") ? turGames(m) : undefined, f12: codes.filter((c, i) => full12[i] && PLAYED(c)).length }; });
     const wk = weeks.map(w => { const cs = MEM.map(m => CODES[m][w.i] || "");
       return { date: w.date, label: `${w.date.slice(8)}.${w.date.slice(5, 7)}`, status: w.status, note: w.note,
         played: cs.filter(PLAYED).length, signed: cs.filter(c => SIGN.includes(c)).length, guests: GUESTS.filter(g => g[0] === w.date).length, temp: TMP[w.i] == null ? undefined : TMP[w.i] }; });
@@ -1646,6 +1655,7 @@ const NEWB = [
   ["legenda", "Legenda", "40 de meciuri jucate în sezon"],
   ["zid", "Zid de beton", "20 de meciuri la rând, fără nicio pauză"],
   ["racheta", "Rachetă", "Ai urcat 8 locuri sau mai mult în 4 săptămâni"],
+  ["anul", "Tot anul", "Minimum 10 meciuri în Tur și 10 în Retur. Se primește în Retur"],
   ["liderluna", "Lider de lună", "Ai încheiat o lună calendaristică pe locul 1"],
   ["top3luna", "Top 3 pe o lună", "Ai stat în primele 3 locuri în toate miercurile unei luni"],
   ["top5luna", "Top 5 pe o lună", "Ai stat în primele 5 locuri în toate miercurile unei luni"]];
@@ -1677,16 +1687,16 @@ const BSVG = {
   liderluna: BI("M4 6h16v14H4z", "M4 10h16M8 3v4M16 3v4M12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"),
   top3luna: BI("M9 11h6v9H9z", "M3 20h18M3 15h6v5M15 13h6v7M12 4.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"),
   top5luna: BI("M12 3.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z", "M8.5 14.6L7 21l5-2.5 5 2.5-1.5-6.4M12 6.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z") };
-const WINTER_B = ["wserie", "colind", "sanuan", "rege", "iarnafier"], RARE_B = ["lider1", "iarnafier", "legenda", "zid", "racheta", "liderluna", "rege"];
+const WINTER_B = ["wserie", "colind", "sanuan", "rege", "iarnafier"], RARE_B = ["lider1", "iarnafier", "legenda", "zid", "racheta", "anul", "liderluna", "rege"];
 const RANK_IDS = ["lider1", "urca", "racheta", "inlot", "titular", "liderluna", "top3luna", "top5luna"];
 const BTABS26 = [["rare", "Rare"], ["prez", "Prezență"], ["clas", "Clasament"], ["iarna", "Iarnă"]];
 const BCAT26 = { rare: ["lider1", "legenda", "zid", "racheta", "liderluna"], prez: ["semizeu", "maraton", "foc", "gata", "cuvant", "faza", "complet", "salvator", "revenire", "debut"], clas: ["urca", "inlot", "titular", "top3luna", "top5luna"], iarna: ["wserie", "colind", "sanuan", "rege", "iarnafier"] };
-const BCAT27 = { cinci: ["foc", "cuvant", "salvator", "gata", "wserie", "colind"], prez: ["maraton", "semizeu", "faza", "sanuan"], clas: ["titular", "liderluna", "top3luna", "top5luna"], rare: ["legenda", "zid", "racheta"] };
-const BTABS27 = [["cinci", "+5 puncte"], ["prez", "Prezență"], ["clas", "Clasament"], ["rare", "Rare"]];
+const BCAT27 = { cinci: ["foc", "cuvant", "salvator", "gata", "wserie", "colind"], prez: ["maraton", "semizeu", "faza", "sanuan"], clas: ["titular", "liderluna", "top3luna", "top5luna"], rare: ["legenda", "zid", "racheta", "anul"] };
+const BTABS27 = [["cinci", "+5 puncte"], ["prez", "Prezență"], ["clas", "Clasament"], ["rare", "+10 puncte"]];
 /* iconițele insignelor, aceleași ca în profil (pfBadges). lime = +5, auriu = rară, albastru = iarnă, gri = neluată */
-const EMB = { debut: "🏃", maraton: "🎯", m50: "🏅", foc: "🚀", salvator: "🦸", gata: "🪑", cuvant: "🤝", plina: "🎉", faza: "⏱️", revenire: "🔁", wserie: "🧣", colind: "🎄", sanuan: "🎆", rege: "👑", iarnafier: "⚙️", lider1: "🥇", urca: "📈", inlot: "🏟️", titular: "📌", complet: "🧩", legenda: "🏆", zid: "🧱", semizeu: "🔱", racheta: "🛰️", liderluna: "📅", top3luna: "🔝", top5luna: "⭐" };
-const tileB = (id, on) => { const b5 = bonusB(season).includes(id);
-  return `<span class="btile${b5 ? " k5" : RARE_B.includes(id) ? " kr" : WINTER_B.includes(id) ? " kw" : ""}${on ? "" : " off"}"><span class="e" aria-hidden="true">${EMB[id] || "🏅"}</span>${b5 ? '<em class="p5">+5</em>' : ""}</span>`; };
+const EMB = { debut: "🏃", maraton: "🎯", m50: "🏅", foc: "🚀", salvator: "🦸", gata: "🪑", cuvant: "🤝", plina: "🎉", faza: "⏱️", revenire: "🔁", wserie: "🧣", colind: "🎄", sanuan: "🎆", rege: "👑", iarnafier: "⚙️", lider1: "🥇", urca: "📈", inlot: "🏟️", titular: "📌", complet: "🧩", legenda: "🏆", zid: "🧱", semizeu: "🔱", racheta: "🛰️", anul: "🎖️", liderluna: "📅", top3luna: "🔝", top5luna: "⭐" };
+const tileB = (id, on) => { const b5 = bonusB(season).includes(id), bp = bPts(id, season);
+  return `<span class="btile${b5 ? " k5" : RARE_B.includes(id) ? " kr" : WINTER_B.includes(id) ? " kw" : ""}${on ? "" : " off"}"><span class="e" aria-hidden="true">${EMB[id] || "🏅"}</span>${bp ? `<em class="p5">+${bp}</em>` : ""}</span>`; };
 let BTAB = "", BTAB_S = "";
 let CUR_P = null; const STATE_P = () => CUR_P;
 function renderBadgeTabs(P) {
@@ -1712,9 +1722,9 @@ function renderBadgeTabs(P) {
 function hideBSheet() { const s = $("bsheet"); if (s) s.classList.remove("on"); }
 function showBSheet(id, el) {
   const s = $("bsheet"), r = (DATA.badges || []).find(b => b[0] === id); if (!s || !r) return;
-  const who = (STATE_P() || []).filter(p => (p.badges || []).includes(id)), bn = bonusB(season).includes(id);
+  const who = (STATE_P() || []).filter(p => (p.badges || []).includes(id)), bn = bPts(id, season);
   s.innerHTML = `<button type="button" class="bx" aria-label="Închide">✕</button><div class="bh">${tileB(id, who.length > 0)}<div><b>${esc(r[1])}</b><small>${who.length} ${who.length === 1 ? "jucător" : "jucători"}</small></div></div>
-    <p class="bd">${esc(bDesc(id, r[2], season).replace(/\s*Bonusul se dă o singură dată\.?/, "").replace(/\.$/, ""))}${bn ? B5_27.includes(id) ? ". Aduce +5 puncte, o dată pe sezon." : ". Aduce +5 puncte, o singură dată." : ""}</p>${who.length ? `<div class="bwho">${who.map(p => `<button class="pchip" data-p="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>` : ""}`;
+    <p class="bd">${esc(bDesc(id, r[2], season).replace(/\s*Bonusul se dă o singură dată\.?/, "").replace(/\.$/, ""))}${bn ? season >= "2027" && !WINTER_B.includes(id) ? `. Aduce +${bn} puncte, o dată pe ${id === "anul" ? "an" : "sezon"}.` : ". Aduce +5 puncte, o singură dată." : ""}</p>${who.length ? `<div class="bwho">${who.map(p => `<button class="pchip" data-p="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>` : ""}`;
   s.classList.add("on");
   if (el) { const r = el.getBoundingClientRect(), sw = s.offsetWidth, sh = s.offsetHeight; let top = r.top - sh - 8; if (top < 8) top = r.bottom + 8; s.style.left = Math.max(12, Math.min(innerWidth - sw - 12, r.left + r.width / 2 - sw / 2)) + "px"; s.style.top = top + "px"; }
 }
@@ -1754,7 +1764,7 @@ function applyRankBadges(S) { /* insigne din clasamentul pe săptămâni; se num
       if (R[k] === 1 && solo(k)) lead = true;
       if (k > 0 && R[k - 1] != null) up = Math.max(up, R[k - 1] - R[k]);
       if (k > 7 && R[k - 4] != null && (!S27 || R[k] <= 12)) up4 = Math.max(up4, R[k - 4] - R[k]); }  /* ignorăm primele 4 săptămâni: locurile încă sar mult */
-    if (lead) add.push("lider1"); if (up >= 4) add.push("urca"); if (up4 >= 8) add.push("racheta"); if (lot >= 3) add.push("inlot"); if (best >= TH(S27 ? "2027" : "2026").titular) add.push("titular");
+    if (lead) add.push("lider1"); if (up >= 4) add.push("urca"); if (S27 ? (p.b5 || {}).racheta : up4 >= 8) add.push("racheta"); if (lot >= 3) add.push("inlot"); if (best >= TH(S27 ? "2027" : "2026").titular) add.push("titular");
     let lm = false, t3 = false, t5 = false;
     months.forEach(mo => { const ks = []; W.slice(0, n).forEach((w, k) => { if (w.date.slice(0, 7) === mo && w.status === "Jucat") ks.push(k); });
       if (ks.length < 3 || !ks.every(ok)) return;
@@ -1831,7 +1841,7 @@ function paintPre() {
   document.querySelector("main").classList.toggle("pre", !!preS); $("preb").hidden = !preS; if (!preS) return;
   const f = seasonWeds(preS)[0], r = preS.endsWith("-2");
   $("seasonlbl").textContent = seasonLbl(preS);
-  $("preb").innerHTML = `<h2>Clasamentul e gol</h2><p>Se umple după prima miercuri din ${r ? "Retur" : "Tur"}, pe ${+f.slice(8)} ${r ? "iulie" : "ianuarie"}. Punctele din sezonul trecut rămân în ${seasonLbl(seasons[seasons.length - 1])}.</p>${preS === "2027" ? `<h3>Ce se schimbă la puncte</h3><ul><li><span>Ai intrat de pe rezervă</span><b>+15</b><i>era +12</i></li><li><span>Invitat adus când nu ne strângeam</span><b>+5</b><i>era +2</i></li><li><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata</span><b>+5</b><i>era 0</i></li></ul>` : ""}`;
+  $("preb").innerHTML = `<h2>Clasamentul e gol</h2><p>Se umple după prima miercuri din ${r ? "Retur" : "Tur"}, pe ${+f.slice(8)} ${r ? "iulie" : "ianuarie"}. Punctele din sezonul trecut rămân în ${seasonLbl(seasons[seasons.length - 1])}.</p>${preS === "2027" ? `<h3>Ce se schimbă la puncte</h3><ul><li><span>Ai intrat de pe rezervă</span><b>+15</b><i>era +12</i></li><li><span>Invitat adus când nu ne strângeam</span><b>+5</b><i>era +2</i></li><li><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata</span><b>+5</b><i>era 0</i></li><li><span>Insignele Legenda (20 de meciuri), Zid de beton (12 la rând) și Rachetă (urci 8 locuri)</span><b>+10</b><i>era 0</i></li><li><span>Insigna Tot anul: 10 meciuri în Tur și 10 în Retur</span><b>+10</b><i>nouă</i></li></ul><h3>Ce nu se mai dă</h3><ul><li><span>Bonusul de vot</span><b>0</b><i>era +5</i></li></ul><p>Ies 10 insigne care nu aduceau puncte: Debutul, Seară plină, Revenirea, 50 de meciuri, Urcă tare, Complet, În lot, Lider pentru o seară, Iarna de fier și Regele iernii.</p><h3>Ce rămâne la fel</h3><p>+10 meciul jucat, +5 la fiecare 4 la rând, +20% iarna, până pe 28 februarie.</p>` : ""}`;
 }
 document.addEventListener("click", e => { const a = preS && e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") !== "#prezentare") { preS = null; render(); } }, true); /* un link din meniu duce la sezonul cu date */
 
@@ -2182,10 +2192,10 @@ function radarPanel(p) {
   const T = ((S_() || {}).players || []).filter(q => q.rank <= 20 && RATINGS[q.name] && RATINGS[q.name].peer).map(q => RATINGS[q.name].peer);
   const avg = K.map((_, i) => T.length ? T.reduce((s, x) => s + x[i], 0) / T.length : 0);
   const plink = "https://sesinio-ro.github.io/fotbal-miercuri/#p-" + slug(p.name);
-  const wmsg = `🗳️ Notează-mă și pe mine pe site, durează 3 minute 🙏\nIntră pe linkul tău personal primit de la Sese pe WhatsApp.\n🎁 Bonus: dacă notezi minimum 10 colegi, primești +5 puncte în clasament.\n👉 ${plink}`;
+  const wmsg = `🗳️ Notează-mă și pe mine pe site, durează 3 minute 🙏\nIntră pe linkul tău personal primit de la Sese pe WhatsApp.\n${season === VOTE_SEASON ? "🎁 Bonus: dacă notezi minimum 10 colegi, primești +5 puncte în clasament.\n" : ""}👉 ${plink}`;
   const VOTE_OPEN = false; /* pune true când trimite Sese linkurile de vot */
   const wbtn = !VOTE_OPEN ? "" : `<a class="wabtn2" href="${WA_GROUP}" target="_blank" rel="noopener" data-msg="${esc(wmsg)}" onclick="askVotes(this)">Cere voturi în grup</a><span class="wahint">Mesajul se copiază singur. În grup ții apăsat, alegi „Lipește” și trimiți.</span>`;
-  const motiv = `<span class="motiv">E profilul tău? Cere-le colegilor să te noteze și notează-i și tu: la 10 colegi notați primești +5 puncte.</span>`;
+  const motiv = `<span class="motiv">E profilul tău? Cere-le colegilor să te noteze și notează-i și tu${season === VOTE_SEASON ? ": la 10 colegi notați primești +5 puncte" : ""}.</span>`;
   const lock = `<div class="lk"><div><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Niciun vot de la colegi</b><span>Hexagonul apare doar pentru cei votați de colegi.</span>${wbtn}</div></div>`;
   const rows = K.map((k, i) => `<div class="cr"><div class="ch"><span>${k}</span><b>${ok ? f1(v[i]) : "?"} <i>vs ${T.length ? f1(avg[i]) : "?"}</i></b></div><div class="ct"><span class="cf" style="width:${(v[i] / 5 * 100).toFixed(1)}%"></span>${T.length ? `<span class="cm" style="left:${(avg[i] / 5 * 100).toFixed(1)}%"></span>` : ""}</div></div>`).join("");
   const few = ok && n < 5 ? `<span class="few">⚠️ Doar ${n} ${n === 1 ? "vot" : "voturi"} până acum, nota se poate schimba.</span>` : "";
@@ -2486,15 +2496,18 @@ function renderChart(W) {
 }
 
 function renderHeat(P, W) {
-  const head = `<tr><th></th>${W.map((w, i) => `<th class="w ${w.status !== "Jucat" ? "an" : ""}" data-i="${i}" title="${esc(w.note || "")}">${w.label}</th>`).join("")}</tr>`;
+  /* din 2027 un sezon are 26 de miercuri: harta le arată pe toate, cele nejucate încă sunt goale, iar tabelul umple lățimea */
+  const S27 = season >= "2027", last = W.length ? W[W.length - 1].date : "", F = S27 ? seasonWeds(season).filter(d => d > last) : [];
+  $("heat").classList.toggle("hsez", S27);
+  const head = `<tr><th></th>${W.map((w, i) => `<th class="w ${w.status !== "Jucat" ? "an" : ""}" data-i="${i}" title="${esc(w.note || "")}">${w.label}</th>`).join("")}${F.map(d => `<th class="w hfut">${d.slice(8)}.${d.slice(5, 7)}</th>`).join("")}</tr>`;
   const body = P.map(p => `<tr data-p="${esc(p.name)}"><td class="n">${esc(p.name)}</td>${p.codes.map(vis).map((c, i) => {
     const an = W[i].status !== "Jucat", k = c ? CLS[c] : (an ? "dash" : "");
     return `<td data-i="${i}"><span class="cell ${k}" title="${W[i].label}: ${c ? CODE_TXT[c] : (an ? "anulat" : "n-a fost înscris")}">${c && c !== "J" ? c : ""}</span></td>`;
-  }).join("")}</tr>`).join("");
+  }).join("")}${F.map(() => '<td class="hfut"><span class="cell"></span></td>').join("")}</tr>`).join("");
   const box = $("heat"), keep = box._pin || null;
   box.innerHTML = `<table class="num"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   /* se deschide derulată la ultimele săptămâni; dacă omul a derulat el, nu-l mai mutăm */
-  if (!box._us) { ["pointerdown", "wheel", "touchstart", "keydown"].forEach(ev => box.addEventListener(ev, () => { box._us = true; }, { passive: true, once: true })); requestAnimationFrame(() => { if (!box._us) box.scrollLeft = box.scrollWidth; }); }
+  if (!box._us) { ["pointerdown", "wheel", "touchstart", "keydown"].forEach(ev => box.addEventListener(ev, () => { box._us = true; }, { passive: true, once: true })); requestAnimationFrame(() => { if (box._us) return; const l = S27 && box.querySelector(`thead th[data-i="${W.length - 1}"]`); box.scrollLeft = l ? l.offsetLeft + l.offsetWidth - box.clientWidth + 12 : box.scrollWidth; }); }
   const info = $("heatinfo"), rows = [...box.querySelectorAll("tbody tr")];
   info.textContent = "Treci cu mouse-ul pe o căsuță (pe telefon, apasă) ca să vezi rândul și coloana.";
   const clear = () => { box.classList.remove("hov"); box.querySelectorAll(".hr,.hc,.hx").forEach(e => e.classList.remove("hr", "hc", "hx")); };
@@ -2520,7 +2533,9 @@ function renderStatic() {
     <li><span class="cell JP"></span><span>Invitat adus când nu ne strângeam</span><b>+${guestAt(st.guest_points, season)}</b></li>
     <li><span class="cell J">❄️</span><span>A venit frigul (1 nov – 28 feb): +20% la punctele pozitive de miercuri</span><b>+20%</b></li>
     <li><span class="cell J">❄️</span><span>Serie de iarnă: prima serie de 4 miercuri la rând în iarnă (o singură dată)</span><b>+5</b></li>
-    <li><span class="cell JP">❄️</span><span>Colindătorii: 4 invitați aduși în iarnă (o singură dată)</span><b>+5</b></li>${season >= "2027" ? `<li><span class="cell J">+5</span><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata (o dată pe sezon fiecare)</span><b>+5</b></li>` : ""}`;
+    <li><span class="cell JP">❄️</span><span>Colindătorii: 4 invitați aduși în iarnă (o singură dată)</span><b>+5</b></li>${season >= "2027" ? `<li><span class="cell J">+5</span><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata (o dată pe sezon fiecare)</span><b>+5</b></li>
+    <li><span class="cell J">+10</span><span>Insignele Legenda, Zid de beton și Rachetă (o dată pe sezon fiecare)</span><b>+10</b></li>
+    <li><span class="cell J">+10</span><span>Insigna Tot anul: minimum 10 meciuri în Tur și 10 în Retur (se primește în Retur)</span><b>+10</b></li>` : ""}`;
   $("tiers").innerHTML = [["Diamant", "locurile 1–3"], ["Platină", "4–7"], ["Aur", "8–12"], ["Argint", "13–17 (rezerve)"], ["Bronz", "18+"]]
     .map(([t, r]) => `<li><span><span class="pill" style="${tierStyle(t)}">${t}</span></span><b>${r}</b></li>`).join("");
   $("rules").innerHTML = ["Înscrierile încep marți la 9:30. Primii 12 joacă, restul sunt rezerve în ordinea înscrierii.",
@@ -2617,15 +2632,16 @@ function pfBadges(p, S) {
   step("inlot", "În lot", "🏟️", "3 săptămâni în primele 12 locuri", 3, rp.lot || 0, "", ["săptămână", "săptămâni"], { earned: has("inlot") });
   step("titular", "Titular fix", "📌", "8 săptămâni la rând în primele 12 locuri", T.titular, rp.best || 0, "", ["săptămână la rând", "săptămâni la rând"], { earned: has("titular") });
   step("complet", "Complet", "🧩", "5 seri cu 12 din 12", 5, p.f12 || 0, "", ["seară", "seri"], { earned: has("complet") });
-  step("legenda", "Legenda", "🏆", "40 de meciuri jucate în sezon", T.legenda, p.games, "", ["meci", "meciuri"], { earned: has("legenda") });
-  step("zid", "Zid de beton", "🧱", "20 de meciuri la rând, fără pauză", T.zid, p.best, "", ["meci la rând", "meciuri la rând"], { earned: has("zid") });
+  step("legenda", "Legenda", "🏆", "40 de meciuri jucate în sezon", T.legenda, p.games, bd("legenda"), ["meci", "meciuri"], { earned: has("legenda") });
+  step("zid", "Zid de beton", "🧱", "20 de meciuri la rând, fără pauză", T.zid, p.best, bd("zid"), ["meci la rând", "meciuri la rând"], { earned: has("zid") });
   step("semizeu", "Semi Zeu", "🔱", "Prezență de cel puțin 50% la miercurile sezonului (minimum 10 meciuri)", 50, Math.round(100 * p.rate), "", ["% prezență", "% prezență"], { earned: has("semizeu"), note: "% prezență" });
-  L.push({ k: "racheta", n: "Rachetă", e: "🛰️", d: "Ai urcat 8 locuri sau mai mult în 4 săptămâni", earned: has("racheta"), date: "", vis: true });
+  L.push({ k: "racheta", n: "Rachetă", e: "🛰️", d: "Ai urcat 8 locuri sau mai mult în 4 săptămâni", earned: has("racheta"), date: bd("racheta"), vis: true });
+  { const ret = season.endsWith("-2"), g10 = Math.min(10, p.games), g = ret ? Math.min(10, p.tur || 0) + g10 : g10; step("anul", "Tot anul", "🎖️", "Minimum 10 meciuri în Tur și 10 în Retur", 20, g, bd("anul"), ["meci", "meciuri"], { earned: has("anul"), vis: !ret || (p.tur || 0) >= 10 }); }
   L.push({ k: "liderluna", n: "Lider de lună", e: "📅", d: "Ai încheiat o lună pe locul 1", earned: has("liderluna"), date: "", vis: true });
   L.push({ k: "top3luna", n: "Top 3 pe o lună", e: "🔝", d: "În primele 3 locuri în toate miercurile unei luni", earned: has("top3luna"), date: "", vis: true });
   L.push({ k: "top5luna", n: "Top 5 pe o lună", e: "⭐", d: "În primele 5 locuri în toate miercurile unei luni", earned: has("top5luna"), date: "", vis: true });
   const wOn = S.weeks.some(w => inWinter(w.date));
-  if (N27) L.forEach(b => { b.d = bDesc(b.k, b.d, season); if (B5_27.includes(b.k)) b.d += " · +5 puncte, o dată pe sezon"; });
+  if (N27) L.forEach(b => { b.d = bDesc(b.k, b.d, season); if (B5_27.includes(b.k) || B10_27.includes(b.k)) b.d += ` · +${bPts(b.k, season)} puncte, o dată pe ${b.k === "anul" ? "an" : "sezon"}`; });
   return L.filter(b => !bOff(b.k, season) && (wOn || !b.season) && (b.k !== "sanuan" || N27));
 }
 let _pfRar = { key: "", map: {} };
@@ -2647,9 +2663,9 @@ function pfBadgePanel(p, S) {
   const tile = b => {
     const sub = b.award ? (b.tag || "") : b.earned ? [b.date ? `Câștigată ${pfShort(b.date)}` : "", b.tag && b.tag !== "+5 puncte" ? b.tag : ""].filter(Boolean).join(" · ") : (b.goal ? `${b.cur} din ${b.goal}${b.note ? " · " + b.note : ""}` : (b.note || ""));
     const rr = b.award ? '<small class="rr rare">Premiul sezonului</small>' : b.earned && R[b.k] ? `<small class="rr${rare(b) ? " rare" : ""}">${rare(b) ? "Rar · " : ""}${R[b.k]} din ${N} jucători</small>` : "";
-    const b5 = bonusB(season).includes(b.k) || b.k === "serie4", pct = !b.earned && b.goal ? Math.round(100 * b.cur / b.goal) : -1;
-    return `<button type="button" class="pf2bt${b.earned ? "" : " g"}${b.award ? " aw" : ""}${b5 ? " bon" : RARE_B.includes(b.k) ? " rare2" : b.season ? " wint" : ""}" aria-label="${esc(b.n)}"><span class="e">${b.e}</span>${b5 ? '<em class="p5">+5</em>' : ""}${pct >= 0 ? `<i class="pbm"><u style="width:${pct}%"></u></i>` : ""}
-      <span class="tip"><b>${esc(b.n)}${b5 ? '<em class="p5">+5</em>' : ""}</b>${b.d ? `<small>${esc(b.d)}</small>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}${rr}${pct >= 0 ? `<i class="pb"><u style="width:${pct}%"></u></i>` : ""}</span></button>`; };
+    const b5 = bonusB(season).includes(b.k) || b.k === "serie4", bp = b.k === "serie4" ? 5 : bPts(b.k, season), pct = !b.earned && b.goal ? Math.round(100 * b.cur / b.goal) : -1;
+    return `<button type="button" class="pf2bt${b.earned ? "" : " g"}${b.award ? " aw" : ""}${b5 ? " bon" : RARE_B.includes(b.k) ? " rare2" : b.season ? " wint" : ""}" aria-label="${esc(b.n)}"><span class="e">${b.e}</span>${bp ? `<em class="p5">+${bp}</em>` : ""}${pct >= 0 ? `<i class="pbm"><u style="width:${pct}%"></u></i>` : ""}
+      <span class="tip"><b>${esc(b.n)}${bp ? `<em class="p5">+${bp}</em>` : ""}</b>${b.d ? `<small>${esc(b.d)}</small>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}${rr}${pct >= 0 ? `<i class="pb"><u style="width:${pct}%"></u></i>` : ""}</span></button>`; };
   const todo = [...base.filter(b => !b.earned && b.goal).sort((a, b) => b.cur / b.goal - a.cur / a.goal), ...base.filter(b => !b.earned && !b.goal)];
   const sec = (t, a) => a.length ? `<h4>${t}</h4><div class="pf2tiles">${a.map(tile).join("")}</div>` : "";
   return `<div class="panel pf2bdg"><span class="eyebrow">Insigne</span>
@@ -2917,13 +2933,14 @@ function mvRate(q, W) { const cd = q.codes || [], f = cd.findIndex(c => c), ix =
   let k = 0, tot = 0; ix.forEach((i, j) => { const w = j < 4 ? 2 : 1; tot += w; if (cd[i] === "J" || cd[i] === "J+") k += w; });
   return Math.min(.97, Math.max(.03, (k + .5) / (tot + 1))); }
 function mvSim(P, rates, mi, nw, ctrl, N, seed, track) {
-  const n = P.length, rk0 = P.map(q => q.rank), base = P.map(q => q.pts), c0 = P.map(q => q.cur || 0), rnd = mvRng(seed), res = {}, pats = {};
+  const n = P.length, rk0 = P.map(q => q.rank), base = P.map(q => q.pts), c0 = P.map(q => q.cur || 0), rnd = mvRng(seed), res = {}, pats = {}, T7 = season >= "2027" ? TH(season) : null;
   for (let s = 0; s < N; s++) {
-    const pts = base.slice(), cur = c0.slice(), pl1 = new Array(n), ctx = { miss: (rnd() * nw) | 0 };
+    const pts = base.slice(), cur = c0.slice(), gm = P.map(q => q.games), pl1 = new Array(n), ctx = { miss: (rnd() * nw) | 0 };
     for (let w = 0; w < nw; w++) for (let i = 0; i < n; i++) {
       let play, extra = 0;
       if (i === mi) { const c = ctrl(w, ctx); play = c.play === null ? rnd() < rates[i] : c.play; extra = c.extra || 0; } else play = rnd() < rates[i];
-      if (play) { cur[i]++; pts[i] += MVG[w][0] + (cur[i] % 4 === 0 ? MVG[w][1] : 0); } else cur[i] = 0;
+      if (play) { cur[i]++; pts[i] += MVG[w][0] + (cur[i] % 4 === 0 ? MVG[w][1] : 0); if (T7) { const h = P[i].b5 || {}; gm[i]++; /* insignele cu puncte la care poate ajunge jucând */
+        if (cur[i] === T7.foc && !h.foc) pts[i] += 5; if (cur[i] === T7.zid && !h.zid) pts[i] += 10; if (gm[i] === T7.legenda) pts[i] += 10; if (gm[i] === T7.cuvant && !(P[i].X + P[i].XT + P[i].NS)) pts[i] += 5; if (gm[i] === 10 && P[i].tur >= 10) pts[i] += 10; } } else cur[i] = 0;
       pts[i] += extra; if (w === 0) pl1[i] = play;
     }
     let r = 1; for (let i = 0; i < n; i++) if (i !== mi && (pts[i] > pts[mi] || (pts[i] === pts[mi] && rk0[i] < rk0[mi]))) r++;
@@ -3701,7 +3718,8 @@ return{
 .rv svg.fl { fill:currentColor; stroke:none; } .rv-box .wa { background:#25D366; border-color:#25D366; color:#0B1018; } .rv-box .fb svg { color:#6FA8FF; }
 .rv-px { position:absolute; top:10px; right:10px; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--ink); cursor:pointer; }
 @media (max-width:480px) { .rv-box { grid-template-columns:1fr; } .rv-box img { width:150px; } }
-.rv-prev { left:0; width:32%; } .rv-next { right:0; width:68%; }
+/* zona „înapoi” acoperă mereu săgeata din stânga (la 50vw - 350px): altfel, pe monitoare late, „înainte” îi lua clicul */
+.rv-prev { left:0; width:max(32%, calc(50vw - 290px)); } .rv-next { right:0; width:calc(100% - max(32%, calc(50vw - 290px))); }
 .rv-main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:84px 22px calc(26px + env(safe-area-inset-bottom)); text-align:center; }
 .rv-stage { position:relative; width:min(46dvh,86vw,440px); aspect-ratio:1; flex:none; }
 .rv-ph { position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-end; }
@@ -3781,7 +3799,7 @@ return{
   const again = document.createElement("button"); again.type = "button"; again.className = "fmi-again rv-again"; again.title = "Anul 2026"; again.setAttribute("aria-label", "Anul 2026, reia povestea"); again.hidden = true;
   again.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4a3.5 3.5 0 0 0 3.6 4M17 5.5h3a3.5 3.5 0 0 1-3.6 4M12 14v4M8.5 20h7"/></svg><span class="fmi-at">Anul 2026</span>';
   const tools = document.querySelector(".titlerow .tools"); if (tools) tools.prepend(again);
-  let i = 0, t = 0, last = 0, raf = 0, paused = false, held = false, art = null, focus0 = null;
+  let i = 0, t = 0, t1 = 0, noArt = false, last = 0, raf = 0, paused = false, held = false, art = null, focus0 = null;
 
   const fmt = n => String(n).replace("-", "−");
   function put(k) {
@@ -3803,7 +3821,7 @@ return{
   const go = d => { const k = i + d; if (k < 0) return put(0); if (k < SL.length) put(k); };
   function tick(now) {
     raf = requestAnimationFrame(tick); const dt = Math.min(60, now - last); last = now;
-    const s = SL[i]; if (!paused && !held && !s.end) { t += dt; const f = t / (s.dur || 6000); bars[i].style.transform = `scaleX(${Math.min(1, f)})`; if (f >= 1) go(1); }
+    const s = SL[i]; if (!paused && !held && !s.end && (art || noArt || now - t1 > 6000)) { t += dt; const f = t / (s.dur || 6000); bars[i].style.transform = `scaleX(${Math.min(1, f)})`; if (f >= 1) go(1); }
     if (art && !s.bare) art.draw(now, RM);
   }
   /* Înapoi de la telefon / browser închide panoul, apoi povestea, nu site-ul. Intrarea în istoric se pune la prima atingere: fără ea, Chrome o sare. */
@@ -3813,8 +3831,8 @@ return{
   window.addEventListener("popstate", () => { if (!armed) return; armed = false; if (rv.hidden) return; if (!pan.hidden) { unpan(); arm(); } else close(); });
   function open() {
     focus0 = document.activeElement; rv.hidden = false; again.hidden = true; paused = RM; document.documentElement.classList.add("fmi-lock"); put(0); rv.focus({ preventScroll: true });
-    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
-    cover(); three(() => { if (!art) try { art = build($("canvas")); } catch (e) { art = null; } if (art) art.show(SL[i].ic); });
+    cancelAnimationFrame(raf); last = t1 = performance.now(); raf = requestAnimationFrame(tick);
+    cover(); three(() => { ready(); if (art) art.show(SL[i].ic); });
   }
   function close() { if (armed) { armed = false; history.back(); } cancelAnimationFrame(raf); rv.hidden = true; again.hidden = false; document.documentElement.classList.remove("fmi-lock"); try { localStorage.setItem(KEY, "1"); } catch (e) {} if (/^#review/.test(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (focus0 && focus0.focus) focus0.focus({ preventScroll: true }); }
   /* share: afișul 2026 (review-2026.jpg) + review.html, care are previzualizare proprie și deschide povestea.
@@ -3844,7 +3862,11 @@ return{
       panel(blob, was);
     } finally { busy = false; if (pan.hidden) paused = was; if (!rv.hidden) icon(); }
   }
-  function three(cb) { if (window.THREE) return cb(); let s = document.getElementById("fmi-three"); if (!s) { s = document.createElement("script"); s.id = "fmi-three"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; document.head.append(s); } s.addEventListener("load", cb, { once: true }); }
+  const ready = () => { if (art || noArt) return; try { art = build($("canvas")); } catch (e) { noArt = true; } };
+  /* dacă primul server nu răspunde, se încearcă al doilea; povestea stă pe loc până apar iconițele (cel mult 6 s) */
+  const CDN = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"];
+  function three(cb, k = 0) { if (window.THREE) return cb(); let s = document.getElementById("fmi-three"); if (!s) { s = document.createElement("script"); s.id = "fmi-three"; s.src = CDN[k % 2]; document.head.append(s); }
+    s.addEventListener("load", cb, { once: true }); s.addEventListener("error", () => { s.remove(); if (k < 3) three(cb, k + 1); else noArt = true; }, { once: true }); }
 
   /* ține apăsat = pauză; atingere scurtă = înainte / înapoi */
   let t0 = 0; rv.querySelectorAll(".rv-nav").forEach(b => { b.addEventListener("pointerdown", () => { held = true; t0 = performance.now(); }); b.addEventListener("contextmenu", e => e.preventDefault());
@@ -3908,7 +3930,7 @@ return{
   /* nu se deschide singură peste intro (marți 9:30 – miercuri 18:00, din 5 ianuarie) sau peste un profil; rămâne butonul */
   const busy0 = () => document.querySelector(".fmi:not([hidden]), dialog[open]") || /^#(p-|intro)/.test(location.hash) || (window.FM_INTRO_WIN && !force);
   if ((done && !force) || busy0()) again.hidden = false;
-  else { const go = () => { three(() => {}); setTimeout(() => { if (busy0()) again.hidden = false; else if (rv.hidden) open(); }, 1500); };
+  else { const go = () => { three(ready); setTimeout(() => { if (busy0()) again.hidden = false; else if (rv.hidden) open(); }, 1500); };
     document.readyState === "complete" ? go() : window.addEventListener("load", go, { once: true }); }
 })();
 </script>
