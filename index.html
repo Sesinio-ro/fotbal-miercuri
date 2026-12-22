@@ -3585,6 +3585,11 @@ return{
 .rv-row button:hover { background:rgba(238,242,247,.1); } .rv button:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
 .rv svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .rv-nav { position:absolute; z-index:2; top:70px; bottom:0; border:0; background:none; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.rv-ar { position:absolute; top:calc(50dvh - 70px); width:44px; height:44px; margin-top:-22px; display:grid; place-items:center; border-radius:50%; background:rgba(11,16,24,.72); border:1px solid rgba(238,242,247,.32); color:var(--ink); transition:background-color .15s, color .15s, transform .15s; }
+.rv-prev .rv-ar { left:max(8px, calc(50vw - 350px)); } .rv-next .rv-ar { right:max(8px, calc(50vw - 350px)); }
+.rv-nav:hover .rv-ar { background:var(--lime); color:var(--lime-ink); } .rv-nav:active .rv-ar { transform:scale(.92); } .rv button.rv-nav:focus-visible { outline:none; } .rv-nav:focus-visible .rv-ar { outline:2px solid var(--lime); outline-offset:2px; }
+.rv-nav[hidden] { display:none; }
+@media (hover:none) { .rv-nav:hover .rv-ar { background:rgba(11,16,24,.72); color:var(--ink); } }
 .rv-prev { left:0; width:32%; } .rv-next { right:0; width:68%; }
 .rv-main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:84px 22px calc(26px + env(safe-area-inset-bottom)); text-align:center; }
 .rv-stage { position:relative; width:min(46dvh,86vw,440px); aspect-ratio:1; flex:none; }
@@ -3623,7 +3628,8 @@ return{
 .rv-in > * { animation:rvUp .3s ease-out both; } .rv-in > :nth-child(2) { animation-delay:.12s; } .rv-in > :nth-child(3) { animation-delay:.22s; } .rv-in > :nth-child(4) { animation-delay:.3s; }
 .rv-ph.rv-pin img { animation:rvUp .3s ease-out both; }
 @keyframes rvUp { from { opacity:0; transform:translateY(14px); } }
-@media (max-height:560px) and (orientation:landscape) { .rv-main { flex-direction:row; gap:24px; padding-top:64px; padding-bottom:10px; } .rv-stage { width:min(66dvh,38vw); } .rv-tx { margin:0; max-width:440px; } .rv-p, .rv-pl, .rv-sc { margin-top:6px; } .rv-pl li { min-height:27px; } .rv-big { font-size:58px; }
+@media (max-width:760px) { .rv-last .rv-ar { top:calc(var(--ty, 130px) - 70px); } }
+@media (max-height:560px) and (orientation:landscape) { .rv-main { flex-direction:row; gap:24px; padding:64px 62px 10px; } .rv-prev .rv-ar { left:max(8px, env(safe-area-inset-left)); } .rv-next .rv-ar { right:max(8px, env(safe-area-inset-right)); } .rv-stage { width:min(66dvh,38vw); } .rv-tx { margin:0; max-width:440px; } .rv-p, .rv-pl, .rv-sc { margin-top:6px; } .rv-pl li { min-height:27px; } .rv-big { font-size:58px; }
   .rv-stage.mini, .rv-stage.short { width:min(58dvh,34vw); }
   .rv-stage.bare + .rv-tx { max-width:780px; } .rv-stage.bare + .rv-tx .rv-big { font-size:34px !important; } .rv-stage.bare + .rv-tx .rv-pl { max-width:none; grid-template-rows:repeat(5,auto); } .rv-end { margin-top:10px; } }
 @media (prefers-reduced-motion:reduce) { .rv, .rv-in > *, .rv-ph.rv-pin img { animation:none; } }
@@ -3654,11 +3660,11 @@ return{
   const KEY = "fm-review-2026", END = "2027-01-10", RM = matchMedia("(prefers-reduced-motion: reduce)").matches, force = /review/.test(location.hash);
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
   if (day > END && !force) return;
-  const X = { pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg>', close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+  const X = { prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>', next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg>', close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
   const rv = document.createElement("div"); rv.className = "rv"; rv.hidden = true; rv.tabIndex = -1; rv.setAttribute("role", "dialog"); rv.setAttribute("aria-modal", "true"); rv.setAttribute("aria-label", "48 de miercuri, anul 2026");
   rv.innerHTML = `<div class="rv-tint"></div><div class="rv-main"><div class="rv-stage"><div class="rv-ph"></div><canvas aria-hidden="true"></canvas></div><div class="rv-tx" aria-live="polite"></div></div>
-    <button type="button" class="rv-nav rv-prev" aria-label="Înapoi"></button><button type="button" class="rv-nav rv-next" aria-label="Înainte"></button>
-    <div class="rv-top"><div class="rv-bars">${SL.map(() => "<i><u></u></i>").join("")}</div><div class="rv-row"><span>Fotbal Miercuri 20:00 · 2026</span><button type="button" class="rv-pp"></button><button type="button" class="rv-sh" aria-label="Trimite ecranul ăsta">${X.share}</button><button type="button" class="rv-x" aria-label="Închide">${X.close}</button></div></div><div class="rv-toast" role="status" hidden></div>`;
+    <button type="button" class="rv-nav rv-prev" aria-label="Înapoi"><span class="rv-ar">${X.prev}</span></button><button type="button" class="rv-nav rv-next" aria-label="Înainte"><span class="rv-ar">${X.next}</span></button>
+    <div class="rv-top"><div class="rv-bars">${SL.map(() => "<i><u></u></i>").join("")}</div><div class="rv-row"><span>Reviewul anului 2026</span><button type="button" class="rv-pp"></button><button type="button" class="rv-sh" aria-label="Trimite ecranul ăsta">${X.share}</button><button type="button" class="rv-x" aria-label="Închide">${X.close}</button></div></div><div class="rv-toast" role="status" hidden></div>`;
   document.body.appendChild(rv);
   const $ = q => rv.querySelector(q), stage = $(".rv-stage"), ph = $(".rv-ph"), tx = $(".rv-tx"), pp = $(".rv-pp"), bars = [...rv.querySelectorAll(".rv-bars u")];
   const again = document.createElement("button"); again.type = "button"; again.className = "fmi-again rv-again"; again.title = "Anul 2026"; again.setAttribute("aria-label", "Anul 2026, reia povestea"); again.hidden = true;
@@ -3676,8 +3682,10 @@ return{
       + (s.sc ? `<div class="rv-sc"><div class="a">${s.sc[0]}</div><p><b>${s.sc[1]}</b><small>${s.sc[2]}</small></p><div class="b">${s.sc[3]}</div></div>` : "")
       + (s.pl ? `<ol class="rv-pl${s.cols ? " c2" : ""}${s.bare ? " top" : ""}" style="--r:${Math.ceil(s.pl.length / 2)}${s.wide ? ";--sw:78px" : s.pl[0][2] ? ";--sw:34px" : ""}">${s.pl.map((r, a) => `<li><i>${r[2] || a + 1}</i><span>${r[0]}</span>${r[1] ? `<b>${r[1]}</b>` : ""}</li>`).join("")}</ol>` : "") + (s.p ? `<p class="rv-p">${s.p}</p>` : "")
       + (s.end ? `<div class="rv-end"><button type="button" data-a="re">Reia</button><button type="button" data-a="sh">Trimite</button><button type="button" class="pri" data-a="x">Închide</button></div>` : "");
+    if (s.end) { const r = tx.firstElementChild.getBoundingClientRect(); rv.style.setProperty("--ty", r.top + r.height / 2 + "px"); }
     void tx.offsetWidth; tx.classList.add("rv-in");
     bars.forEach((b, a) => b.style.transform = `scaleX(${a < i || s.end ? 1 : 0})`);
+    $(".rv-prev").hidden = !i; $(".rv-next").hidden = !!s.end; rv.classList.toggle("rv-last", !!s.end);
     if (art) art.show(s.ic); icon();
   }
   const icon = () => { pp.innerHTML = paused ? X.play : X.pause; pp.setAttribute("aria-label", paused ? "Pornește" : "Pauză"); pp.style.visibility = SL[i].end ? "hidden" : ""; };
@@ -3693,13 +3701,14 @@ return{
     three(() => { if (!art) try { art = build($("canvas")); } catch (e) { art = null; } if (art) art.show(SL[i].ic); });
   }
   function close() { cancelAnimationFrame(raf); rv.hidden = true; again.hidden = false; document.documentElement.classList.remove("fmi-lock"); try { localStorage.setItem(KEY, "1"); } catch (e) {} if (/^#review/.test(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (focus0 && focus0.focus) focus0.focus({ preventScroll: true }); }
-  /* share: imagine 1080×1920 cu ecranul curent + linkul care deschide direct povestea */
+  /* share: imagine 1080×1440 cu ecranul curent, antet „Reviewul anului 2026” + linkul care deschide direct povestea */
   const URL_ = "https://sesinio-ro.github.io/fotbal-miercuri/#review"; let toastT = 0, busy = false;
   const toast = m => { const e = $(".rv-toast"); e.textContent = m; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3200); };
   function poster() {
-    const s = SL[i], W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const s = SL[i], W = 1080, H = 1440, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     const D = '"Barlow Condensed","Arial Narrow",sans-serif', F = 'Manrope,"Segoe UI",sans-serif', INK = "#EEF2F7", MUTE = "#A3AFC0", LIME = "#C8F03C";
     x.fillStyle = "#0B1018"; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H * .36); x.scale(1, 1.2); const g = x.createRadialGradient(0, 0, 0, 0, 0, 900); g.addColorStop(0, s.tint + "8C"); g.addColorStop(.75, s.tint + "00"); x.fillStyle = g; x.fillRect(-W, -H, 2 * W, 2 * H); x.restore();
+    x.save(); x.textAlign = "center"; x.font = `800 640px ${D}`; x.fillStyle = "rgba(238,242,247,.06)"; x.fillText("2026", W / 2, 800); x.restore();
     const wrap = (txt, w) => { const o = []; let l = ""; txt.split(" ").forEach(q => { const n = l ? l + " " + q : q; if (l && x.measureText(n).width > w) { o.push(l); l = q; } else l = n; }); o.push(l); return o; };
     const Z = s.bare ? 0 : s.sz === "mini" ? 520 : s.sz ? 680 : 800;
     const text = (y, dry) => {
@@ -3718,19 +3727,28 @@ return{
       if (s.p) { y += 18; lines(s.p, `500 43px ${F}`, INK, 62, 860); }
       return y;
     };
-    const h = Z + 30 + text(0, true), top = Math.max(150, 130 + (H - 290 - h) / 2), sx = (W - Z) / 2, base = stage.getBoundingClientRect(), m = Z / (base.width || 1);
+    const h = Z + 30 + text(0, true), AV = 1034, k = Math.min(1, AV / h), top = 0, sx = (W - Z) / 2, base = stage.getBoundingClientRect(), m = Z / (base.width || 1);
     const at = e => { const r = e.getBoundingClientRect(); return [sx + (r.left - base.left) * m, top + (r.top - base.top) * m, r.width * m, r.height * m]; };
+    x.save(); x.translate(W / 2, 262 + (AV - h * k) / 2); x.scale(k, k); x.translate(-W / 2, 0);
     const im = [...ph.children].filter(e => e.complete && e.naturalWidth); im.filter(e => !e.classList.contains("big")).concat(im.filter(e => e.classList.contains("big"))).forEach(e => x.drawImage(e, ...at(e)));
     if (art && Z) { art.draw(performance.now(), RM); x.drawImage($("canvas"), ...at($("canvas"))); }
     text(top + Z + 30, false);
-    x.textAlign = "center"; x.fillStyle = MUTE; x.font = `600 36px ${F}`; x.fillText("Fotbal Miercuri 20:00 · 2026", W / 2, 96); x.fillText("sesinio-ro.github.io/fotbal-miercuri", W / 2, H - 70);
+    x.restore();
+    /* antetul: tabelă de scor „Reviewul anului | 2026”; jos, bara cu linkul */
+    const lg = x.createLinearGradient(0, 56, 0, 176); lg.addColorStop(0, "#E8FF9A"); lg.addColorStop(.58, LIME); lg.addColorStop(1, "#9CC21F");
+    x.fillStyle = lg; x.beginPath(); x.moveTo(50, 56); x.lineTo(740, 56); x.lineTo(740, 176); x.lineTo(80, 176); x.fill();
+    x.fillStyle = "#0B1018"; x.textAlign = "center"; x.font = `italic 800 94px ${D}`; x.fillText("REVIEWUL ANULUI", 402, 148, 590);
+    x.beginPath(); x.rect(724, 40, 306, 152); x.fill(); x.strokeStyle = LIME; x.lineWidth = 7; x.stroke();
+    x.fillStyle = INK; x.font = `italic 800 140px ${D}`; x.fillText("2026", 874, 164);
+    x.fillStyle = MUTE; x.font = `600 34px ${F}`; x.fillText("Fotbal Miercuri 20:00", W / 2, 240);
+    x.fillStyle = LIME; x.fillRect(0, H - 118, W, 118); x.fillStyle = "#0B1018"; x.font = `800 40px ${F}`; x.fillText("sesinio-ro.github.io/fotbal-miercuri", W / 2, H - 45);
     return c;
   }
   async function share() {
     if (busy) return; busy = true; const was = paused; paused = true; icon();
     try {
-      const s = SL[i], sum = s.title || (s.big != null ? `${fmt(s.big)}${s.u === "°C" ? "" : " "}${s.u}${s.who ? ". " + s.who : ""}` : s.who), txt = `Anul 2026 la Fotbal Miercuri: ${sum}.\n${URL_}`;
-      const blob = await new Promise(r => poster().toBlob(r, "image/png")), file = new File([blob], `fotbal-miercuri-2026-${i + 1}.png`, { type: "image/png" });
+      const s = SL[i], sum = s.title || (s.big != null ? `${fmt(s.big)}${s.u === "°C" ? "" : " "}${s.u}${s.who ? ". " + s.who : ""}` : s.who), txt = `Reviewul anului 2026 la Fotbal Miercuri\n${sum}.\nVezi tot: ${URL_}`;
+      const blob = await new Promise(r => poster().toBlob(r, "image/png")), file = new File([blob], `reviewul-anului-2026-${i + 1}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: txt }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {} toast(ok ? "Imaginea e salvată, textul e copiat" : "Imaginea e salvată");
