@@ -1398,8 +1398,7 @@ const BD27 = { maraton: "15 meciuri jucate în sezon", foc: "8 meciuri jucate la
 const bDesc = (id, d, s) => s >= "2027" && BD27[id] || d;
 const MVG = [[10, 5], [10, 5], [10, 5], [10, 5]];  /* puncte pe pas în simularea „Impact prezență” (se actualizează în moveSection) */
 /* NUMĂRĂTOAREA SEZONULUI (22.12.2026): câte miercuri mai sunt din Tur / Retur. Portocaliu la ultimele 8, roșu la ultimele 4. */
-const NOPLAY = ["2027-01-06"]; /* miercuri în care se știe dinainte că nu se joacă: nu intră în numărătoare, în hartă sau ca prim meci. Se schimbă împreună cu PAUSE din intro și cu pauza de la vreme și știri. */
-const seasonWeds = s => { const y = +s.slice(0, 4), r = s.endsWith("-2"), out = []; for (let d = new Date(Date.UTC(y, r ? 6 : 0, 1)); d < new Date(Date.UTC(r ? y + 1 : y, r ? 0 : 6, 1)); d = new Date(+d + 864e5)) if (d.getUTCDay() === 3) out.push(d.toISOString().slice(0, 10)); return out.filter(d => !NOPLAY.includes(d)); };
+const seasonWeds = s => { const y = +s.slice(0, 4), r = s.endsWith("-2"), out = []; for (let d = new Date(Date.UTC(y, r ? 6 : 0, 1)); d < new Date(Date.UTC(r ? y + 1 : y, r ? 0 : 6, 1)); d = new Date(+d + 864e5)) if (d.getUTCDay() === 3) out.push(d.toISOString().slice(0, 10)); return out; };
 function renderSeason(S) {
   const el = $("szn"); if (!el) return; const t = new Date(), today = pfToday(), cur = seasonOf(today), last = seasons[seasons.length - 1];
   if (season !== last) { el.hidden = true; return; }
@@ -1840,9 +1839,9 @@ function renderSeasons() {
 }
 function paintPre() {
   document.querySelector("main").classList.toggle("pre", !!preS); $("preb").hidden = !preS; if (!preS) return;
-  const f = seasonWeds(preS)[0], r = preS.endsWith("-2");
+  const r = preS.endsWith("-2");
   $("seasonlbl").textContent = seasonLbl(preS);
-  $("preb").innerHTML = `<h2>Clasamentul e gol</h2><p>Se umple după prima miercuri din ${r ? "Retur" : "Tur"}, pe ${+f.slice(8)} ${r ? "iulie" : "ianuarie"}. Punctele din sezonul trecut rămân în ${seasonLbl(seasons[seasons.length - 1])}.</p>${preS === "2027" ? `<h3>Ce se schimbă la puncte</h3><ul><li><span>Ai intrat de pe rezervă</span><b>+15</b><i>era +12</i></li><li><span>Invitat adus când nu ne strângeam</span><b>+5</b><i>era +2</i></li><li><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata</span><b>+5</b><i>era 0</i></li><li><span>Insignele Legenda (20 de meciuri), Zid de beton (12 la rând) și Rachetă (urci 8 locuri)</span><b>+10</b><i>era 0</i></li><li><span>Insigna Tot anul: 10 meciuri în Tur și 10 în Retur</span><b>+10</b><i>nouă</i></li></ul><h3>Ce nu se mai dă</h3><p>Ies 10 insigne care nu aduceau puncte: Debutul, Seară plină, Revenirea, 50 de meciuri, Urcă tare, Complet, În lot, Lider pentru o seară, Iarna de fier și Regele iernii.</p><h3>Ce rămâne la fel</h3><p>+10 meciul jucat, +5 la fiecare 4 la rând, +20% iarna, până pe 28 februarie. Bonusul de vot, +5, se dă doar când e un vot.</p>` : ""}`;
+  $("preb").innerHTML = `<h2>Clasamentul e gol</h2><p>Se umple după primul meci din ${r ? "Retur" : "Tur"}. Punctele din sezonul trecut rămân în ${seasonLbl(seasons[seasons.length - 1])}.</p>${preS === "2027" ? `<h3>Ce se schimbă la puncte</h3><ul><li><span>Ai intrat de pe rezervă</span><b>+15</b><i>era +12</i></li><li><span>Invitat adus când nu ne strângeam</span><b>+5</b><i>era +2</i></li><li><span>Insignele Serie de foc, Om de cuvânt, Salvator și Mereu gata</span><b>+5</b><i>era 0</i></li><li><span>Insignele Legenda (20 de meciuri), Zid de beton (12 la rând) și Rachetă (urci 8 locuri)</span><b>+10</b><i>era 0</i></li><li><span>Insigna Tot anul: 10 meciuri în Tur și 10 în Retur</span><b>+10</b><i>nouă</i></li></ul><h3>Ce nu se mai dă</h3><p>Ies 10 insigne care nu aduceau puncte: Debutul, Seară plină, Revenirea, 50 de meciuri, Urcă tare, Complet, În lot, Lider pentru o seară, Iarna de fier și Regele iernii.</p><h3>Ce rămâne la fel</h3><p>+10 meciul jucat, +5 la fiecare 4 la rând, +20% iarna, până pe 28 februarie. Bonusul de vot, +5, se dă doar când e un vot.</p>` : ""}`;
 }
 document.addEventListener("click", e => { const a = preS && e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") !== "#prezentare") { preS = null; render(); } }, true); /* un link din meniu duce la sezonul cu date */
 
@@ -1915,8 +1914,8 @@ function autoNews(S) {
     if (lw && lw.m != null && lw.m >= 1) add("⏱️", `Lotul de miercuri ${w.label} s-a strâns în ${B(fmtMin(lw.m))}${lw.m === sg.rec ? " · record!" : lw.m <= sg.med ? " · mai repede ca de obicei" : ""}`, { cls: lw.m <= 60 ? "up" : "" });
     add("⚡", `Recordul de înscriere: lot complet în ${B(fmtMin(sg.rec))} (${sg.recW[0]})`); }
   // următorul meci
-  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw)); while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători */
-  add("⏭️", `Următorul meci: miercuri ${String(nx.getDate()).padStart(2, "0")}.${String(nx.getMonth() + 1).padStart(2, "0")}, ora 20:00 · înscrieri de marți, 9:30`);
+  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw)); const brk = nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11); /* pauza de sărbători: fără dată, o anunță Sese pe grup */
+  add("⏭️", brk ? "Primul meci din 2027: data se anunță pe grup" : `Următorul meci: miercuri ${String(nx.getDate()).padStart(2, "0")}.${String(nx.getMonth() + 1).padStart(2, "0")}, ora 20:00 · înscrieri de marți, 9:30`);
   return N;
 }
 let LIVE_READY = false; /* știrile apar abia după datele live (altfel se vede întâi varianta veche din pagină, apoi sare la cea actuală) */
@@ -3094,7 +3093,7 @@ loadHex().then(R => { RATINGS = R; HEX_ON = true; render(); renderNotes(); const
   const pad = n => String(n).padStart(2, "0");
   const now = new Date(); const nx = new Date(now); nx.setHours(0, 0, 0, 0);
   const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && now.getHours() >= 21 ? 7 : dw));
-  while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători (aceleași zile ca PAUSE din intro): cardul apare când prognoza ajunge la primul meci */
+  if (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11)) return; /* pauza de sărbători (aceleași zile ca PAUSE din intro): fără card de vreme */
   const D = `${nx.getFullYear()}-${pad(nx.getMonth() + 1)}-${pad(nx.getDate())}`;
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&past_days=1&forecast_days=10&timezone=Europe%2FBucharest`;
