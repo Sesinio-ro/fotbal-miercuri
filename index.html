@@ -3590,6 +3590,17 @@ return{
 .rv-nav:hover .rv-ar { background:var(--lime); color:var(--lime-ink); } .rv-nav:active .rv-ar { transform:scale(.92); } .rv button.rv-nav:focus-visible { outline:none; } .rv-nav:focus-visible .rv-ar { outline:2px solid var(--lime); outline-offset:2px; }
 .rv-nav[hidden] { display:none; }
 @media (hover:none) { .rv-nav:hover .rv-ar { background:rgba(11,16,24,.72); color:var(--ink); } }
+.rv-row .rv-sh { background:var(--lime); color:var(--lime-ink); width:40px; height:40px; margin:2px; } .rv-row .rv-sh:hover { background:#D8FA62; } .rv-row .rv-sh svg { width:20px; height:20px; }
+.rv-end button { display:inline-flex; align-items:center; gap:8px; } @media (max-width:480px) { .rv-end { gap:8px; } .rv-end button { padding:0 16px !important; } } .rv-end svg { width:18px; height:18px; pointer-events:none; }
+/* panoul de share (calculator, sau telefon fără meniu de share) */
+.rv-pan { position:absolute; inset:0; z-index:6; display:grid; place-items:center; padding:16px; background:rgba(5,8,13,.74); } .rv-pan[hidden] { display:none; }
+.rv-box { position:relative; box-sizing:border-box; width:min(580px,100%); max-height:calc(100dvh - 32px); overflow:auto; display:grid; grid-template-columns:220px minmax(0,1fr); gap:20px; padding:20px; background:var(--panel); border:1px solid var(--line); border-radius:16px; text-align:left; }
+.rv-box img { display:block; width:100%; border-radius:10px; } .rv-box h3 { margin:6px 44px 14px 0; font:800 26px/1.05 var(--f-display); color:var(--ink); }
+.rv-box a, .rv-box .cp { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; margin-top:8px; padding:0 14px; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:700 16px var(--f-body); text-decoration:none; cursor:pointer; }
+.rv-box a:hover, .rv-box .cp:hover { border-color:var(--lime); } .rv-box a:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+.rv svg.fl { fill:currentColor; stroke:none; } .rv-box .wa { background:#25D366; border-color:#25D366; color:#0B1018; } .rv-box .fb svg { color:#6FA8FF; }
+.rv-px { position:absolute; top:10px; right:10px; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--ink); cursor:pointer; }
+@media (max-width:480px) { .rv-box { grid-template-columns:1fr; } .rv-box img { width:150px; } }
 .rv-prev { left:0; width:32%; } .rv-next { right:0; width:68%; }
 .rv-main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:84px 22px calc(26px + env(safe-area-inset-bottom)); text-align:center; }
 .rv-stage { position:relative; width:min(46dvh,86vw,440px); aspect-ratio:1; flex:none; }
@@ -3621,7 +3632,7 @@ return{
 .rv-sc .b { justify-content:flex-end; background:linear-gradient(180deg,#D6E7FF,#8DBBFF 58%,#5F95E8); clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%); border-radius:0 8px 8px 0; }
 .rv-sc p { position:relative; z-index:1; margin:0 -4px; min-width:128px; padding:9px 12px 8px; background:var(--bg); border:2px solid rgba(238,242,247,.38); border-radius:10px; } .rv-sc p b { display:block; font:italic 800 34px/1 var(--f-display); font-variant-numeric:tabular-nums; white-space:nowrap; } .rv-sc p small { display:block; font-weight:700; font-size:12px; color:var(--mute); margin-top:3px; }
 .rv-stage.short { width:min(36dvh,80vw,340px); }
-.rv-toast { position:absolute; z-index:5; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:11px 18px; border-radius:12px; background:var(--ink); color:var(--lime-ink); font-weight:600; font-size:15px; width:max-content; max-width:calc(100% - 32px); pointer-events:none; } .rv-toast[hidden] { display:none; }
+
 .rv-end { position:relative; z-index:3; display:flex; gap:10px; justify-content:center; margin-top:20px; }
 .rv-end button { min-height:48px; padding:0 22px; border-radius:999px; font:700 16px var(--f-body); cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
 .rv-end .pri { background:var(--lime); color:var(--lime-ink); border-color:var(--lime); }
@@ -3660,11 +3671,11 @@ return{
   const KEY = "fm-review-2026", END = "2027-01-10", RM = matchMedia("(prefers-reduced-motion: reduce)").matches, force = /review/.test(location.hash);
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
   if (day > END && !force) return;
-  const X = { prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>', next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg>', close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+  const X = { prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>', next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>', wa: '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>', fb: '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>', link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3A4.5 4.5 0 0013 4.6l-1 1M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1"/></svg>', copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>', close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
   const rv = document.createElement("div"); rv.className = "rv"; rv.hidden = true; rv.tabIndex = -1; rv.setAttribute("role", "dialog"); rv.setAttribute("aria-modal", "true"); rv.setAttribute("aria-label", "48 de miercuri, anul 2026");
   rv.innerHTML = `<div class="rv-tint"></div><div class="rv-main"><div class="rv-stage"><div class="rv-ph"></div><canvas aria-hidden="true"></canvas></div><div class="rv-tx" aria-live="polite"></div></div>
     <button type="button" class="rv-nav rv-prev" aria-label="Înapoi"><span class="rv-ar">${X.prev}</span></button><button type="button" class="rv-nav rv-next" aria-label="Înainte"><span class="rv-ar">${X.next}</span></button>
-    <div class="rv-top"><div class="rv-bars">${SL.map(() => "<i><u></u></i>").join("")}</div><div class="rv-row"><span>Reviewul anului 2026</span><button type="button" class="rv-pp"></button><button type="button" class="rv-sh" aria-label="Trimite ecranul ăsta">${X.share}</button><button type="button" class="rv-x" aria-label="Închide">${X.close}</button></div></div><div class="rv-toast" role="status" hidden></div>`;
+    <div class="rv-top"><div class="rv-bars">${SL.map(() => "<i><u></u></i>").join("")}</div><div class="rv-row"><span>Reviewul anului 2026</span><button type="button" class="rv-pp"></button><button type="button" class="rv-sh" aria-label="Distribuie" title="Distribuie">${X.share}</button><button type="button" class="rv-x" aria-label="Închide">${X.close}</button></div></div>`;
   document.body.appendChild(rv);
   const $ = q => rv.querySelector(q), stage = $(".rv-stage"), ph = $(".rv-ph"), tx = $(".rv-tx"), pp = $(".rv-pp"), bars = [...rv.querySelectorAll(".rv-bars u")];
   const again = document.createElement("button"); again.type = "button"; again.className = "fmi-again rv-again"; again.title = "Anul 2026"; again.setAttribute("aria-label", "Anul 2026, reia povestea"); again.hidden = true;
@@ -3681,7 +3692,7 @@ return{
     tx.className = "rv-tx"; tx.innerHTML = (s.title ? `<div class="rv-big" style="font-size:clamp(44px,8dvh,76px)">${s.title}</div>` : "") + (s.big != null ? `<div class="rv-big"><span class="n">${fmt(s.big)}</span><small>${s.u}</small></div>` : "") + (s.who ? `<div class="rv-who">${s.who}</div>` : "")
       + (s.sc ? `<div class="rv-sc"><div class="a">${s.sc[0]}</div><p><b>${s.sc[1]}</b><small>${s.sc[2]}</small></p><div class="b">${s.sc[3]}</div></div>` : "")
       + (s.pl ? `<ol class="rv-pl${s.cols ? " c2" : ""}${s.bare ? " top" : ""}" style="--r:${Math.ceil(s.pl.length / 2)}${s.wide ? ";--sw:78px" : s.pl[0][2] ? ";--sw:34px" : ""}">${s.pl.map((r, a) => `<li><i>${r[2] || a + 1}</i><span>${r[0]}</span>${r[1] ? `<b>${r[1]}</b>` : ""}</li>`).join("")}</ol>` : "") + (s.p ? `<p class="rv-p">${s.p}</p>` : "")
-      + (s.end ? `<div class="rv-end"><button type="button" data-a="re">Reia</button><button type="button" data-a="sh">Trimite</button><button type="button" class="pri" data-a="x">Închide</button></div>` : "");
+      + (s.end ? `<div class="rv-end"><button type="button" data-a="re">Reia</button><button type="button" data-a="sh">${X.share}Distribuie</button><button type="button" class="pri" data-a="x">Închide</button></div>` : "");
     if (s.end) { const r = tx.firstElementChild.getBoundingClientRect(); rv.style.setProperty("--ty", r.top + r.height / 2 + "px"); }
     void tx.offsetWidth; tx.classList.add("rv-in");
     bars.forEach((b, a) => b.style.transform = `scaleX(${a < i || s.end ? 1 : 0})`);
@@ -3698,61 +3709,35 @@ return{
   function open() {
     focus0 = document.activeElement; rv.hidden = false; again.hidden = true; paused = RM; document.documentElement.classList.add("fmi-lock"); put(0); rv.focus({ preventScroll: true });
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
-    three(() => { if (!art) try { art = build($("canvas")); } catch (e) { art = null; } if (art) art.show(SL[i].ic); });
+    cover(); three(() => { if (!art) try { art = build($("canvas")); } catch (e) { art = null; } if (art) art.show(SL[i].ic); });
   }
   function close() { cancelAnimationFrame(raf); rv.hidden = true; again.hidden = false; document.documentElement.classList.remove("fmi-lock"); try { localStorage.setItem(KEY, "1"); } catch (e) {} if (/^#review/.test(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (focus0 && focus0.focus) focus0.focus({ preventScroll: true }); }
-  /* share: imagine 1080×1440 cu ecranul curent, antet „Reviewul anului 2026” + linkul care deschide direct povestea */
-  const URL_ = "https://sesinio-ro.github.io/fotbal-miercuri/#review"; let toastT = 0, busy = false;
-  const toast = m => { const e = $(".rv-toast"); e.textContent = m; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3200); };
-  function poster() {
-    const s = SL[i], W = 1080, H = 1440, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-    const D = '"Barlow Condensed","Arial Narrow",sans-serif', F = 'Manrope,"Segoe UI",sans-serif', INK = "#EEF2F7", MUTE = "#A3AFC0", LIME = "#C8F03C";
-    x.fillStyle = "#0B1018"; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H * .36); x.scale(1, 1.2); const g = x.createRadialGradient(0, 0, 0, 0, 0, 900); g.addColorStop(0, s.tint + "8C"); g.addColorStop(.75, s.tint + "00"); x.fillStyle = g; x.fillRect(-W, -H, 2 * W, 2 * H); x.restore();
-    x.save(); x.textAlign = "center"; x.font = `800 640px ${D}`; x.fillStyle = "rgba(238,242,247,.06)"; x.fillText("2026", W / 2, 800); x.restore();
-    const wrap = (txt, w) => { const o = []; let l = ""; txt.split(" ").forEach(q => { const n = l ? l + " " + q : q; if (l && x.measureText(n).width > w) { o.push(l); l = q; } else l = n; }); o.push(l); return o; };
-    const Z = s.bare ? 0 : s.sz === "mini" ? 520 : s.sz ? 680 : 800;
-    const text = (y, dry) => {
-      const lines = (txt, font, col, lh, w) => { x.font = font; x.textAlign = "center"; x.fillStyle = col; let k = wrap(txt, w); for (let v = w - 20; v > 300; v -= 20) { const n = wrap(txt, v); if (n.length > k.length || n.some(l => x.measureText(l).width > v)) break; k = n; } k.forEach(l => { y += lh; if (!dry) x.fillText(l, W / 2, y); }); };
-      if (s.title) { lines(s.title.toUpperCase(), `800 150px ${D}`, INK, 146, 960); y += 20; }
-      if (s.big != null) { const a = fmt(s.big), b = s.u.toUpperCase(); y += 215; x.font = `800 270px ${D}`; const wa = x.measureText(a).width; x.font = `700 114px ${D}`; const wb = x.measureText(b).width, x0 = (W - wa - wb - 34) / 2; if (!dry) { x.textAlign = "left"; x.fillStyle = INK; x.fillText(b, x0 + wa + 34, y); x.font = `800 270px ${D}`; x.fillText(a, x0, y); } y += 20; }
-      if (s.who) { lines(s.who, `700 88px ${D}`, LIME, 88, 940); y += 14; }
-      const box = (l, v, w, h, r) => { x.beginPath(); x.moveTo(l + r, v); x.arcTo(l + w, v, l + w, v + h, r); x.arcTo(l + w, v + h, l, v + h, r); x.arcTo(l, v + h, l, v, r); x.arcTo(l, v, l + w, v, r); x.closePath(); };
-      const fit = (txt, st, px, f, w) => { do x.font = `${st} ${px}px ${f}`; while (x.measureText(txt).width > w && --px > 20); };
-      if (s.sc) { y += 34; if (!dry) { const v = y + 14, h = 120; [[90, "#E8FF9A", "#C8F03C", "#9CC21F"], [540, "#D6E7FF", "#8DBBFF", "#5F95E8"]].forEach((q, a) => { const g2 = x.createLinearGradient(0, v, 0, v + h); g2.addColorStop(0, q[1]); g2.addColorStop(.58, q[2]); g2.addColorStop(1, q[3]); x.fillStyle = g2; x.beginPath(); if (a) { x.moveTo(540, v); x.lineTo(990, v); x.lineTo(962, v + h); x.lineTo(540, v + h); } else { x.moveTo(90, v); x.lineTo(540, v); x.lineTo(540, v + h); x.lineTo(118, v + h); } x.fill(); x.fillStyle = "#0B1018"; x.textAlign = a ? "right" : "left"; x.font = `italic 800 66px ${D}`; x.fillText(s.sc[a ? 3 : 0].toUpperCase(), a ? 950 : 130, v + 83); });
-        box(350, y - 6, 380, 160, 26); x.fillStyle = "#0B1018"; x.fill(); x.strokeStyle = "#5F6A79"; x.lineWidth = 5; x.stroke(); x.textAlign = "center"; x.fillStyle = INK; x.font = `italic 800 94px ${D}`; x.fillText(s.sc[1], W / 2, y + 86); x.fillStyle = MUTE; x.font = `700 34px ${F}`; x.fillText(s.sc[2], W / 2, y + 132); } y += 172; }
-      if (s.pl) { y += 30; const n = s.pl.length, c2 = !!s.cols, rows = c2 ? Math.ceil(n / 2) : n, w = c2 ? 460 : 780, x0 = c2 ? 70 : 150, sw = s.wide ? 190 : s.pl[0][2] ? 88 : 62;
-        if (!dry) s.pl.forEach((q, a) => { const l = x0 + (a >= rows ? w + 20 : 0), v = y + (a % rows) * 92, h = 80; x.save(); box(l, v, w, h, 16); x.clip(); x.fillStyle = "#232B36"; x.fillRect(l, v, w, h); x.fillStyle = s.bare && a > 2 ? "#B9C5D3" : LIME; x.fillRect(l, v, sw, h); x.restore(); box(l, v, w, h, 16); x.strokeStyle = "#3A4452"; x.lineWidth = 2; x.stroke();
-          x.fillStyle = "#0B1018"; x.textAlign = "center"; x.font = `800 42px ${D}`; x.fillText(q[2] || a + 1, l + sw / 2, v + 55); x.fillStyle = INK; let vw = 0; if (q[1]) { x.textAlign = "right"; x.font = `800 50px ${D}`; vw = x.measureText(q[1]).width + 14; x.fillText(q[1], l + w - 20, v + 57); } x.textAlign = "left"; fit(q[0], 700, 38, F, w - sw - vw - 42); x.fillText(q[0], l + sw + 20, v + 53); });
-        y += rows * 92; }
-      if (s.p) { y += 18; lines(s.p, `500 43px ${F}`, INK, 62, 860); }
-      return y;
-    };
-    const h = Z + 30 + text(0, true), AV = 1034, k = Math.min(1, AV / h), top = 0, sx = (W - Z) / 2, base = stage.getBoundingClientRect(), m = Z / (base.width || 1);
-    const at = e => { const r = e.getBoundingClientRect(); return [sx + (r.left - base.left) * m, top + (r.top - base.top) * m, r.width * m, r.height * m]; };
-    x.save(); x.translate(W / 2, 262 + (AV - h * k) / 2); x.scale(k, k); x.translate(-W / 2, 0);
-    const im = [...ph.children].filter(e => e.complete && e.naturalWidth); im.filter(e => !e.classList.contains("big")).concat(im.filter(e => e.classList.contains("big"))).forEach(e => x.drawImage(e, ...at(e)));
-    if (art && Z) { art.draw(performance.now(), RM); x.drawImage($("canvas"), ...at($("canvas"))); }
-    text(top + Z + 30, false);
-    x.restore();
-    /* antetul: tabelă de scor „Reviewul anului | 2026”; jos, bara cu linkul */
-    const lg = x.createLinearGradient(0, 56, 0, 176); lg.addColorStop(0, "#E8FF9A"); lg.addColorStop(.58, LIME); lg.addColorStop(1, "#9CC21F");
-    x.fillStyle = lg; x.beginPath(); x.moveTo(50, 56); x.lineTo(740, 56); x.lineTo(740, 176); x.lineTo(80, 176); x.fill();
-    x.fillStyle = "#0B1018"; x.textAlign = "center"; x.font = `italic 800 94px ${D}`; x.fillText("REVIEWUL ANULUI", 402, 148, 590);
-    x.beginPath(); x.rect(724, 40, 306, 152); x.fill(); x.strokeStyle = LIME; x.lineWidth = 7; x.stroke();
-    x.fillStyle = INK; x.font = `italic 800 140px ${D}`; x.fillText("2026", 874, 164);
-    x.fillStyle = MUTE; x.font = `600 34px ${F}`; x.fillText("Fotbal Miercuri 20:00", W / 2, 240);
-    x.fillStyle = LIME; x.fillRect(0, H - 118, W, 118); x.fillStyle = "#0B1018"; x.font = `800 40px ${F}`; x.fillText("sesinio-ro.github.io/fotbal-miercuri", W / 2, H - 45);
-    return c;
+  /* share: afișul 2026 (review-2026.jpg) + review.html, care are previzualizare proprie și deschide povestea.
+     Telefon: meniul de share al telefonului. Calculator: panou cu WhatsApp / Facebook / copiere. Nu descarcă nimic. */
+  const BASE = "https://sesinio-ro.github.io/fotbal-miercuri/", URL_ = BASE + "review.html", TXT = "Cine a ieșit campion în 2026? Vezi și pe ce loc ai terminat tu:\n" + URL_; let busy = false, cov = null;
+  const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }), cover = () => cov || (cov = get("review-2026.jpg").catch(() => get(BASE + "review-2026.jpg")).catch(() => (cov = null)));
+  const pan = rv.appendChild(document.createElement("div")); pan.className = "rv-pan"; pan.hidden = true; let imgU = "", panF = null, panP = false;
+  const png = async b => { const m = await createImageBitmap(b), c = document.createElement("canvas"); c.width = m.width; c.height = m.height; c.getContext("2d").drawImage(m, 0, 0); return new Promise(r => c.toBlob(r, "image/png")); };
+  function panel(blob, was) {
+    if (imgU) URL.revokeObjectURL(imgU); imgU = blob ? URL.createObjectURL(blob) : ""; panF = document.activeElement; panP = was;
+    pan.innerHTML = `<div class="rv-box" role="dialog" aria-label="Distribuie">${blob ? `<img src="${imgU}" alt="Afișul: Cine a ieșit campion în 2026?">` : ""}<div><h3>Distribuie</h3><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TXT)}">${X.wa}WhatsApp</a><a class="fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(URL_)}">${X.fb}Facebook</a>${blob ? `<button type="button" class="cp" data-c="img">${X.copy}<span>Copiază afișul</span></button>` : ""}<button type="button" class="cp" data-c="url">${X.link}<span>Copiază linkul</span></button></div><button type="button" class="rv-px" aria-label="Închide">${X.close}</button></div>`;
+    pan.hidden = false; pan.querySelector("a").focus({ preventScroll: true });
+    pan.querySelectorAll(".cp").forEach(b => { const s = b.querySelector("span"), o = s.textContent, say = t => { s.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => s.textContent = o, 2200); };
+      b.onclick = async () => { try { b.dataset.c === "img" ? await navigator.clipboard.write([new ClipboardItem({ "image/png": png(blob) })]) : await navigator.clipboard.writeText(URL_); say("Copiat"); } catch (e) { say("Nu s-a putut copia"); } }; });
+    pan.querySelector(".rv-px").onclick = unpan;
   }
+  function unpan() { if (pan.hidden) return; pan.hidden = true; paused = panP; icon(); if (panF && panF.focus) panF.focus({ preventScroll: true }); }
+  pan.onclick = e => { if (e.target === pan) unpan(); };
   async function share() {
-    if (busy) return; busy = true; const was = paused; paused = true; icon();
+    if (busy || !pan.hidden) return; busy = true; const was = paused; paused = true; icon();
     try {
-      const s = SL[i], sum = s.title || (s.big != null ? `${fmt(s.big)}${s.u === "°C" ? "" : " "}${s.u}${s.who ? ". " + s.who : ""}` : s.who), txt = `Reviewul anului 2026 la Fotbal Miercuri\n${sum}.\nVezi tot: ${URL_}`;
-      const blob = await new Promise(r => poster().toBlob(r, "image/png")), file = new File([blob], `reviewul-anului-2026-${i + 1}.png`, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: txt }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {} toast(ok ? "Imaginea e salvată, textul e copiat" : "Imaginea e salvată");
-    } catch (e) { toast("Nu s-a putut face imaginea"); } finally { busy = false; paused = was; if (!rv.hidden) icon(); }
+      const blob = await cover();
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+        const file = blob && new File([blob], "cine-a-iesit-campion-2026.jpg", { type: "image/jpeg" });
+        try { await navigator.share(file && navigator.canShare && navigator.canShare({ files: [file] }) ? { files: [file], text: TXT } : { text: TXT }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      panel(blob, was);
+    } finally { busy = false; if (pan.hidden) paused = was; if (!rv.hidden) icon(); }
   }
   function three(cb) { if (window.THREE) return cb(); let s = document.getElementById("fmi-three"); if (!s) { s = document.createElement("script"); s.id = "fmi-three"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; document.head.append(s); } s.addEventListener("load", cb, { once: true }); }
 
@@ -3762,8 +3747,8 @@ return{
   ["pointerup", "pointercancel", "blur"].forEach(n => window.addEventListener(n, () => held = false));
   pp.onclick = () => { paused = !paused; icon(); }; $(".rv-x").onclick = close; again.onclick = open;
   tx.onclick = e => { const a = e.target.dataset.a; if (a === "re") { paused = RM; put(0); } if (a === "x") close(); if (a === "sh") share(); }; $(".rv-sh").onclick = share;
-  document.addEventListener("keydown", e => { if (rv.hidden) return; if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
-    else if (e.key === "Tab") { const f = [...rv.querySelectorAll("button")].filter(b => b.style.visibility !== "hidden"), a = f.indexOf(document.activeElement); e.preventDefault(); f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
+  document.addEventListener("keydown", e => { if (rv.hidden) return; if (e.key === "Escape") return pan.hidden ? close() : unpan(); if (!pan.hidden && e.key !== "Tab") return; if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "Tab") { const f = [...(pan.hidden ? rv : pan).querySelectorAll("button, a[href]")].filter(b => b.offsetParent && b.style.visibility !== "hidden"), a = f.indexOf(document.activeElement); e.preventDefault(); f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
 
   /* iconițele glossy, din forme simple (Three.js r128, același fișier ca la intro) */
   function build(cv) {
@@ -3813,7 +3798,7 @@ return{
       draw(now, still) { if (!cur) return; const e = Math.max(0, now - from) / 1000, q = still ? 1 : 1 - Math.pow(1 - Math.min(1, e / .7), 3); cur.scale.setScalar(.55 + .45 * q); cur.rotation.y = still ? -.35 : -.35 - 2.6 * (1 - q) + Math.sin(e * .9) * .32 * q; cur.rotation.x = .12; if (name === "ball" && !still) cur.rotation.y = -.35 - 2.6 * (1 - q) + e * .35;
         if (cur.userData.hand) cur.userData.hand.rotation.z = -(still ? .3 : Math.min(3, e) / 3 * Math.PI * 2 * .05 + Math.min(1, e / 1.6) * 0); r.render(sc, cam); } };
   }
-  window.__rv = { put, poster, share, open, close, pause: v => { paused = v; icon(); }, n: SL.length };
+  window.__rv = { put, share, open, close, pause: v => { paused = v; icon(); }, n: SL.length };
   let done = false; try { done = localStorage.getItem(KEY) === "1"; } catch (e) {}
   /* nu se deschide singură peste intro (marți 9:30 – miercuri 18:00, din 5 ianuarie) sau peste un profil; rămâne butonul */
   const busy0 = () => document.querySelector(".fmi:not([hidden]), dialog[open]") || /^#(p-|intro)/.test(location.hash) || (window.FM_INTRO_WIN && !force);
