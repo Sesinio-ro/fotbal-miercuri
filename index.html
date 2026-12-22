@@ -1397,14 +1397,14 @@ function renderSeason(S) {
   const nm = cur.endsWith("-2") ? "Retur" : "Tur", mi = n => n === 1 ? "miercuri" : n >= 20 ? "de miercuri" : "miercuri"; let h1, h2, p = "", cls = "", n, left;
   if (cur < "2027") { const dz = Math.round((Date.UTC(2027, 0, 1) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
     if (dz > 31) { el.hidden = true; return; }
-    n = left = seasonWeds("2027").length; h1 = dz === 1 ? "Turul începe mâine" : `Turul începe în ${dz} zile`; h2 = `${n} de miercuri`; p = "Toți pornesc de la 0 pe 1 ianuarie."; }
+    n = left = 0; h1 = dz === 1 ? "Turul începe mâine" : `Turul începe în ${dz} zile`; h2 = ""; p = "Toți pornesc de la 0 pe 1 ianuarie."; }
   else { const W = seasonWeds(cur), over = t.getHours() >= 21; n = W.length; left = W.filter(d => d > today || (d === today && !over)).length;
     h1 = left === 0 ? `${nm}ul s-a încheiat` : left === 1 ? `Ultima miercuri din ${nm}` : `Mai sunt ${left} ${mi(left)}`; h2 = nm === "Tur" ? "până pe 30 iunie" : "până pe 31 decembrie"; cls = left <= 4 ? "s3" : left <= 8 ? "s2" : "";
     const a = S.players[11], b = S.players[12];
     if (last !== cur) p = left === 0 ? "" : "Toți pornesc de la 0.";
     else if (left === 0) p = `Pe 1 ${nm === "Tur" ? "iulie" : "ianuarie"} toți pornesc de la 0.`;
     else if (a && b) { const g = a.pts - b.pts; p = g === 0 ? `Locurile 12 și 13 sunt la egalitate: <b>${esc(a.name)}</b> și <b>${esc(b.name)}</b>.` : `<b>${esc(b.name)}</b>, locul 13, e la ${g} ${g === 1 ? "punct" : g >= 20 && (g % 100 === 0 || g % 100 >= 20) ? "de puncte" : "puncte"} de locul 12.`; } }
-  el.className = "szn " + cls; el.innerHTML = `<div class="sz1"><b>${h1}</b><span>${h2}</span></div><div class="szb" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i >= n - left ? ' class="l"' : ""}></i>`).join("")}</div>${p ? `<p class="sz2">${p}</p>` : ""}`; el.hidden = false;
+  el.className = "szn " + cls; el.innerHTML = `<div class="sz1"><b>${h1}</b><span>${h2}</span></div>${n ? `<div class="szb" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i >= n - left ? ' class="l"' : ""}></i>`).join("")}</div>` : ""}${p ? `<p class="sz2">${p}</p>` : ""}`; el.hidden = false;
 }
 function renderWinter() {
   const el = $("winter"); if (!el) return;
