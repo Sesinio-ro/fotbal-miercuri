@@ -1398,7 +1398,8 @@ const BD27 = { maraton: "15 meciuri jucate în sezon", foc: "8 meciuri jucate la
 const bDesc = (id, d, s) => s >= "2027" && BD27[id] || d;
 const MVG = [[10, 5], [10, 5], [10, 5], [10, 5]];  /* puncte pe pas în simularea „Impact prezență” (se actualizează în moveSection) */
 /* NUMĂRĂTOAREA SEZONULUI (22.12.2026): câte miercuri mai sunt din Tur / Retur. Portocaliu la ultimele 8, roșu la ultimele 4. */
-const seasonWeds = s => { const y = +s.slice(0, 4), r = s.endsWith("-2"), out = []; for (let d = new Date(Date.UTC(y, r ? 6 : 0, 1)); d < new Date(Date.UTC(r ? y + 1 : y, r ? 0 : 6, 1)); d = new Date(+d + 864e5)) if (d.getUTCDay() === 3) out.push(d.toISOString().slice(0, 10)); return out; };
+const NOPLAY = ["2027-01-06"]; /* miercuri în care se știe dinainte că nu se joacă: nu intră în numărătoare, în hartă sau ca prim meci. Se schimbă împreună cu PAUSE din intro și cu pauza de la vreme și știri. */
+const seasonWeds = s => { const y = +s.slice(0, 4), r = s.endsWith("-2"), out = []; for (let d = new Date(Date.UTC(y, r ? 6 : 0, 1)); d < new Date(Date.UTC(r ? y + 1 : y, r ? 0 : 6, 1)); d = new Date(+d + 864e5)) if (d.getUTCDay() === 3) out.push(d.toISOString().slice(0, 10)); return out.filter(d => !NOPLAY.includes(d)); };
 function renderSeason(S) {
   const el = $("szn"); if (!el) return; const t = new Date(), today = pfToday(), cur = seasonOf(today), last = seasons[seasons.length - 1];
   if (season !== last) { el.hidden = true; return; }
@@ -1914,7 +1915,7 @@ function autoNews(S) {
     if (lw && lw.m != null && lw.m >= 1) add("⏱️", `Lotul de miercuri ${w.label} s-a strâns în ${B(fmtMin(lw.m))}${lw.m === sg.rec ? " · record!" : lw.m <= sg.med ? " · mai repede ca de obicei" : ""}`, { cls: lw.m <= 60 ? "up" : "" });
     add("⚡", `Recordul de înscriere: lot complet în ${B(fmtMin(sg.rec))} (${sg.recW[0]})`); }
   // următorul meci
-  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw)); while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 4)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători */
+  const nx = new Date(); nx.setHours(0, 0, 0, 0); const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && new Date().getHours() >= 21 ? 7 : dw)); while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători */
   add("⏭️", `Următorul meci: miercuri ${String(nx.getDate()).padStart(2, "0")}.${String(nx.getMonth() + 1).padStart(2, "0")}, ora 20:00 · înscrieri de marți, 9:30`);
   return N;
 }
@@ -3093,7 +3094,7 @@ loadHex().then(R => { RATINGS = R; HEX_ON = true; render(); renderNotes(); const
   const pad = n => String(n).padStart(2, "0");
   const now = new Date(); const nx = new Date(now); nx.setHours(0, 0, 0, 0);
   const dw = (3 - nx.getDay() + 7) % 7; nx.setDate(nx.getDate() + (dw === 0 && now.getHours() >= 21 ? 7 : dw));
-  while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 4)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători (aceleași zile ca PAUSE din intro): cardul apare când prognoza ajunge la primul meci */
+  while (nx >= new Date(2026, 11, 17) && nx <= new Date(2027, 0, 11)) nx.setDate(nx.getDate() + 7); /* pauza de sărbători (aceleași zile ca PAUSE din intro): cardul apare când prognoza ajunge la primul meci */
   const D = `${nx.getFullYear()}-${pad(nx.getMonth() + 1)}-${pad(nx.getDate())}`;
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&past_days=1&forecast_days=10&timezone=Europe%2FBucharest`;
@@ -3620,7 +3621,7 @@ return{
   const q = location.search, hs = location.hash || "";
   const force = /[?&]intro=1/.test(q) || /^#intro/.test(hs);
   /* PAUZĂ DE SĂRBĂTORI: între aceste date nu se joacă, intro-ul nu pornește (ultima zi inclusiv) */
-  const PAUSE = ["2026-12-17", "2027-01-04"], today = `${p.year}-${p.month}-${p.day}`;
+  const PAUSE = ["2026-12-17", "2027-01-11"], today = `${p.year}-${p.month}-${p.day}`;
   const inWin = ((p.weekday === "Tue" && hm >= 570) || (p.weekday === "Wed" && hm < 1080)) && !(today >= PAUSE[0] && today <= PAUSE[1]);
   window.FM_INTRO_WIN = inWin;
   if (!inWin && !force) return;
